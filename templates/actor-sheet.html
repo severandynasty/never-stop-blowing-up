@@ -38,7 +38,7 @@
     <div class="nsbu-stats-grid">
       <div class="stats-row">
         <div style="display: flex; flex-direction: column; align-items: center;">
-          <label>Weapons</label>
+          <label>{{themeStatLabel "weapons"}}</label>
           <div style="display: flex; flex-direction: row; align-items: center; gap: 0.25em;">
             <button type="button" class="stat-decrease" data-stat="weapons" style="width:1.5em;">-</button>
             <button type="button" class="stat-roll" data-stat="weapons" style="min-width:2.5em;">
@@ -73,7 +73,7 @@
           </div>
         </div>
         <div style="display: flex; flex-direction: column; align-items: center;">
-          <label>Brawl</label>
+          <label>{{themeStatLabel "brawl"}}</label>
           <div style="display: flex; flex-direction: row; align-items: center; gap: 0.25em;">
             <button type="button" class="stat-decrease" data-stat="brawl" style="width:1.5em;">-</button>
             <button type="button" class="stat-roll" data-stat="brawl" style="min-width:2.5em;">
@@ -108,7 +108,7 @@
           </div>
         </div>
         <div style="display: flex; flex-direction: column; align-items: center;">
-          <label>Hot</label>
+          <label>{{themeStatLabel "hot"}}</label>
           <div style="display: flex; flex-direction: row; align-items: center; gap: 0.25em;">
             <button type="button" class="stat-decrease" data-stat="hot" style="width:1.5em;">-</button>
             <button type="button" class="stat-roll" data-stat="hot" style="min-width:2.5em;">
@@ -145,7 +145,7 @@
       </div>
       <div class="stats-row">
         <div style="display: flex; flex-direction: column; align-items: center;">
-          <label>Drive</label>
+          <label>{{themeStatLabel "drive"}}</label>
           <div style="display: flex; flex-direction: row; align-items: center; gap: 0.25em;">
             <button type="button" class="stat-decrease" data-stat="drive" style="width:1.5em;">-</button>
             <button type="button" class="stat-roll" data-stat="drive" style="min-width:2.5em;">
@@ -180,7 +180,7 @@
           </div>
         </div>
         <div style="display: flex; flex-direction: column; align-items: center;">
-          <label>Stunts</label>
+          <label>{{themeStatLabel "stunts"}}</label>
           <div style="display: flex; flex-direction: row; align-items: center; gap: 0.25em;">
             <button type="button" class="stat-decrease" data-stat="stunts" style="width:1.5em;">-</button>
             <button type="button" class="stat-roll" data-stat="stunts" style="min-width:2.5em;">
@@ -225,7 +225,7 @@
           </div>
         </div>
         <div style="display: flex; flex-direction: column; align-items: center;">
-          <label>Wits</label>
+          <label>{{themeStatLabel "wits"}}</label>
           <div style="display: flex; flex-direction: row; align-items: center; gap: 0.25em;">
             <button type="button" class="stat-decrease" data-stat="wits" style="width:1.5em;">-</button>
             <button type="button" class="stat-roll" data-stat="wits" style="min-width:2.5em;">
@@ -272,7 +272,7 @@
       </div>
       <div class="stats-row">
         <div style="display: flex; flex-direction: column; align-items: center;">
-          <label>Tech</label>
+          <label>{{themeStatLabel "tech"}}</label>
           <div style="display: flex; flex-direction: row; align-items: center; gap: 0.25em;">
             <button type="button" class="stat-decrease" data-stat="tech" style="width:1.5em;">-</button>
             <button type="button" class="stat-roll" data-stat="tech" style="min-width:2.5em;">
@@ -307,7 +307,7 @@
           </div>
         </div>
         <div style="display: flex; flex-direction: column; align-items: center;">
-          <label>Tough</label>
+          <label>{{themeStatLabel "tough"}}</label>
           <div style="display: flex; flex-direction: row; align-items: center; gap: 0.25em;">
             <button type="button" class="stat-decrease" data-stat="tough" style="width:1.5em;">-</button>
             <button type="button" class="stat-roll" data-stat="tough" style="min-width:2.5em;">
@@ -352,7 +352,7 @@
           </div>
         </div>
         <div style="display: flex; flex-direction: column; align-items: center;">
-          <label>Sneak</label>
+          <label>{{themeStatLabel "sneak"}}</label>
           <div style="display: flex; flex-direction: row; align-items: center; gap: 0.25em;">
             <button type="button" class="stat-decrease" data-stat="sneak" style="width:1.5em;">-</button>
             <button type="button" class="stat-roll" data-stat="sneak" style="min-width:2.5em;">
@@ -391,7 +391,7 @@
       <!-- Right Column with Trackers -->
       <div class="nsbu-right-column">
         <div class="nsbu-turbo-tokens">
-          <label style="display: block; text-align: center; font-weight: bold;">Turbo Tokens</label>
+          <label style="display: block; text-align: center; font-weight: bold;">{{themeTokenLabel}}</label>
           <div class="turbo-token-controls" style="display: flex; align-items: center; gap: 0.5em; justify-content: center;">
             <button type="button" class="token-decrease" style="width:2em;">-</button>
             <input name="system.turboTokens" type="number" value="{{#if system.turboTokens}}{{system.turboTokens}}{{else}}0{{/if}}" min="0" style="width:3em; text-align:center;"/>

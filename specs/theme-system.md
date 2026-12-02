@@ -7,6 +7,7 @@ Provide selectable **Modern** and **Fantasy** themes for the Foundry VTT system.
 ## Selection and presentation
 
 - Users must be able to select Modern or Fantasy and identify the selected theme.
+- Phase 1 uses a world setting with Modern as the default. Stat labels update when a sheet renders; reopen an already-open sheet to see the selected theme.
 - Each theme must define its terminology, interface labels, and CSS styling.
 - Applying a theme must display its terminology and labels consistently wherever the feature applies, including shared character and NPC sheet behavior.
 - Theme styling must be scoped to the system and must not unintentionally alter Foundry or other systems and modules.
@@ -32,8 +33,6 @@ Provide selectable **Modern** and **Fantasy** themes for the Foundry VTT system.
 
 ## Decisions not yet specified
 
-- The default theme and behavior for existing worlds.
-- Whether selection is per user, world, actor, or another scope; who can change it; and how it persists.
-- The exact Modern and Fantasy terminology, labels, and visual design.
+- Terminology beyond the phase 1 stat and Token resource labels, other labels, and visual design.
 - The full set of applicable interfaces, including treatment of existing chat messages and compendium content.
 - When a theme change takes effect on already-open interfaces and other clients.

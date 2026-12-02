@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getInjuryAdjustedTokenInfo } from "../scripts/rules/injury-adjusted-token-cost.js";
+import { getStatLabel, getTokenLabel } from "../scripts/themes/theme-manager.js";
 
 // Load runtime handlers without executing Foundry lifecycle hooks.
 function loadRuntime() {
@@ -21,20 +22,22 @@ function loadRuntime() {
       once(name, handler) { hooks.set(name, handler); },
       on() {},
     },
-    ActorSheet: class {},
+    ActorSheet: class { activateListeners() {} },
     ItemSheet: class {},
     document,
     $: () => emptySelection,
     MutationObserver: class { observe() {} },
     game: { actors: { contents: [] } },
     getInjuryAdjustedTokenInfo,
+    getStatLabel,
+    getTokenLabel,
     console,
     setTimeout,
     clearTimeout,
   });
   const source = readFileSync(new URL("../scripts/nsbu.js", import.meta.url), "utf8");
   const runtimeSource = source.replace(
-    /^import \{ getInjuryAdjustedTokenInfo \} from "\.\/rules\/injury-adjusted-token-cost\.js";\r?\n/m,
+    /^import \{ [^}]+ \} from "[^"]+";\r?\n/gm,
     "",
   );
   runInContext(runtimeSource, context, { filename: "nsbu.js" });
@@ -43,6 +46,53 @@ function loadRuntime() {
     hooks,
     handlers,
   };
+}
+
+function loadActorSheet(sheetClass, theme) {
+  const runtime = loadRuntime();
+  const listeners = new Map();
+  const selections = new Map();
+  const selection = (selector) => {
+    if (!selections.has(selector)) {
+      selections.set(selector, {
+        length: 0,
+        on(event, handler) {
+          listeners.set(`${selector}:${event}`, handler);
+          return this;
+        },
+        addClass() { return this; },
+        removeClass() { return this; },
+        hasClass() { return false; },
+        prop() { return this; },
+      });
+    }
+    return selections.get(selector);
+  };
+  const html = {
+    closest: (selector) => selection(selector),
+    find: (selector) => selection(selector),
+  };
+  const actor = {
+    id: "actor",
+    name: "Hero",
+    system: { turboTokens: 4, injuries: 2 },
+    update: vi.fn().mockResolvedValue(undefined),
+    items: { get: () => undefined },
+  };
+
+  runtime.context.game = {
+    settings: { get: (namespace, key) => key === "theme" ? theme : false },
+  };
+  runtime.context.ui = { notifications: { info: vi.fn() } };
+  runtime.context.Dialog = { confirm: vi.fn().mockResolvedValue(true) };
+
+  const Sheet = runInContext(sheetClass, runtime.context);
+  const sheet = new Sheet();
+  sheet.actor = actor;
+  sheet.render = vi.fn();
+  sheet.activateListeners(html);
+
+  return { runtime, actor, sheet, listeners };
 }
 
 describe("injury-adjusted token cost", () => {
@@ -92,6 +142,40 @@ describe("injury-adjusted token cost", () => {
         maxAffordableTokens: 0,
         canAfford: true,
       });
+  });
+});
+
+describe("theme-aware actor sheet token messages", () => {
+  it.each([
+    ["NSBUActorSheet", "modern", "Turbo Tokens"],
+    ["NSBUActorSheet", "fantasy", "Mana Tokens"],
+    ["NSBUNPCSheet", "modern", "Turbo Tokens"],
+    ["NSBUNPCSheet", "fantasy", "Mana Tokens"],
+  ])("uses %s terminology in the %s theme", async (sheetClass, theme, tokenLabel) => {
+    const { runtime, actor, listeners } = loadActorSheet(sheetClass, theme);
+    const event = { preventDefault() {} };
+
+    await listeners.get(".new-episode-btn:click")(event);
+
+    expect(runtime.context.Dialog.confirm.mock.calls[0][0].content)
+      .toContain(`<p>This will reset ${tokenLabel} and Tokens Spent to 0.</p>`);
+    expect(actor.update).toHaveBeenCalledWith({
+      "system.turboTokens": 0,
+      "system.tokensSpentThisEpisode": 0,
+    });
+    expect(runtime.context.ui.notifications.info)
+      .toHaveBeenCalledWith(`Hero started a new episode! ${tokenLabel} and episode spending reset.`);
+
+    actor.update.mockClear();
+    actor.system.injuries = 2;
+    await listeners.get(".injury-increase:click")(event);
+
+    expect(actor.update).toHaveBeenCalledWith({
+      "system.injuries": 3,
+      "system.turboTokens": 14,
+    });
+    expect(runtime.context.ui.notifications.info)
+      .toHaveBeenLastCalledWith(`Adrenalized! Gained 10 ${tokenLabel}!`);
   });
 });
 
@@ -184,6 +268,7 @@ describe("combined roll token spending", () => {
     runtime.context.game = {
       actors: { contents: [], get: () => actor },
       messages: { get: () => message },
+      settings: { get: (scope, key) => key === "theme" ? "modern" : false },
     };
     runtime.context.ui = { notifications: { warn } };
     runtime.hooks.get("ready")();
@@ -206,6 +291,58 @@ describe("combined roll token spending", () => {
     expect(message.update).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    ["hot", "ALLURE"],
+    ["tech", "MAGIC"],
+  ])("uses the fantasy label for a %s roll card update", async (stat, label) => {
+    runtime.context.game.settings.get = (scope, key) => key === "theme" ? "fantasy" : false;
+    button.data.stat = stat;
+    await clickCombined();
+
+    expect(details).toContain(`Rolling ${label} (d6): 2 + 2 tokens = 4`);
+    expect(actor.update).toHaveBeenCalledWith({
+      "system.turboTokens": 1,
+      "system.tokensSpentThisEpisode": 7,
+    });
+    expect(button.data.stat).toBe(stat);
+  });
+
+  it.each(["d20", "d100"])("uses fantasy labels when a token blow-up continues with %s", async (die) => {
+    runtime.context.game.settings.get = (scope, key) => {
+      if (key === "theme") return "fantasy";
+      if (key === "d20BlowUpDie") return die;
+      return false;
+    };
+    runtime.context.game.user = { id: "user" };
+    runtime.context.foundry = { utils: { randomID: () => "roll-id" } };
+    runtime.context.CONFIG = { sounds: { dice: "dice" } };
+    runtime.context.Roll = class {
+      constructor() { this.total = 7; }
+      async evaluate() { return this; }
+    };
+    runtime.context.ChatMessage = { getSpeaker: () => ({}), create: vi.fn() };
+    button.data.stat = "hot";
+    button.data["die-value"] = 19;
+    button.data["current-die"] = 20;
+    button.data["current-die-idx"] = 5;
+    button.data["cumulative-total"] = 19;
+    input.value = "1";
+
+    await clickCombined();
+
+    expect(details).toContain("Rolling ALLURE (d20): 19 + 1 tokens = 20");
+    const card = runtime.context.ChatMessage.create.mock.calls[0][0];
+    expect(card.flavor).toBe(`ALLURE ${die.toUpperCase()} Continued Roll`);
+    expect(card.content).toContain(`Rolling ALLURE (${die} continued): 7`);
+    expect(card.content).toContain('<label>Mana Tokens (');
+    expect(card.content).toContain('data-stat="hot"');
+    expect(actor.update).toHaveBeenCalledOnce();
+    expect(actor.update).toHaveBeenCalledWith({
+      "system.turboTokens": 3,
+      "system.tokensSpentThisEpisode": 5,
+    });
+  });
+
   it("rejects an unaffordable injured spend without changing actor or chat", async () => {
     actor.system.turboTokens = 3;
     await clickCombined();
@@ -215,7 +352,7 @@ describe("combined roll token spending", () => {
     expect(button.disabled).toBe(false);
     expect(button.classes.has("processing")).toBe(false);
     expect(warn).toHaveBeenCalledWith(
-      "You don't have enough turbo tokens! Need 4, have 3 (2 tokens × 2 = 4 due to injury)",
+      "You don't have enough Turbo Tokens! Need 4, have 3 (2 tokens × 2 = 4 due to injury)",
     );
   });
 
@@ -238,7 +375,18 @@ describe("combined roll token spending", () => {
     expect(actor.update).not.toHaveBeenCalled();
     expect(message.update).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledWith(
-      "You don't have enough turbo tokens! Need 2, have 1 (1 tokens × 2 = 2 due to injury)",
+      "You don't have enough Turbo Tokens! Need 2, have 1 (1 tokens × 2 = 2 due to injury)",
+    );
+  });
+
+  it("uses the Fantasy resource label in unaffordable spend notifications", async () => {
+    actor.system.turboTokens = 3;
+    runtime.context.game.settings.get = (scope, key) => key === "theme" ? "fantasy" : false;
+    await clickCombined();
+
+    expect(actor.update).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(
+      "You don't have enough Mana Tokens! Need 4, have 3 (2 tokens × 2 = 4 due to injury)",
     );
   });
 
@@ -249,5 +397,94 @@ describe("combined roll token spending", () => {
     expect(actor.update).not.toHaveBeenCalled();
     expect(message.update).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledWith("You don't have permission to control this character's rolls.");
+  });
+});
+
+describe("theme-aware roll presentation", () => {
+  function prepareRoll(theme, values = [2], continuation = "d100") {
+    const runtime = loadRuntime();
+    const messages = [];
+    runtime.context.game = {
+      user: { id: "user" },
+      settings: {
+        get: (scope, key) => {
+          if (key === "theme") return theme;
+          if (key === "d20BlowUpDie") return continuation;
+          return undefined;
+        },
+      },
+    };
+    runtime.context.foundry = { utils: { randomID: () => "roll-id" } };
+    runtime.context.CONFIG = { sounds: { dice: "dice" } };
+    runtime.context.Roll = class {
+      constructor(formula) {
+        this.formula = formula;
+        this.total = values.shift();
+      }
+      async evaluate() { return this; }
+    };
+    runtime.context.ChatMessage = {
+      getSpeaker: () => ({}),
+      create: async (data) => { messages.push(data); },
+    };
+    const actor = {
+      id: "actor",
+      name: "Hero",
+      system: { turboTokens: 2 },
+      update: vi.fn(),
+    };
+    return { runtime, actor, messages };
+  }
+
+  it.each([
+    ["modern", "hot", "HOT"],
+    ["modern", "tech", "TECH"],
+    ["fantasy", "hot", "ALLURE"],
+    ["fantasy", "tech", "MAGIC"],
+  ])("displays %s %s on a normal roll card", async (theme, stat, label) => {
+    const { runtime, actor, messages } = prepareRoll(theme);
+    await runtime.context.createInteractiveDiceRoll(actor, stat, 6, 0, "sequence");
+
+    expect(messages).toHaveLength(1);
+    expect(messages[0].flavor).toBe(`${label} Roll`);
+    expect(messages[0].content).toContain(`Rolling ${label} (d6): 2`);
+    expect(messages[0].content).toContain(
+      `<label>${theme === "modern" ? "Turbo Tokens" : "Mana Tokens"} (`,
+    );
+    expect(messages[0].content).toContain(`data-stat="${stat}"`);
+    expect(actor.update).not.toHaveBeenCalled();
+  });
+
+  it.each(["d20", "d100"])("uses the fantasy label for natural blow-up and continued %s cards", async (die) => {
+    const { runtime, actor, messages } = prepareRoll("fantasy", [20, 7], die);
+    await runtime.context.createInteractiveDiceRoll(actor, "tech", 20, 0, "sequence");
+
+    expect(messages).toHaveLength(2);
+    expect(messages[0].flavor).toBe("MAGIC Natural Blow-up!");
+    expect(messages[0].content).toContain("Rolling MAGIC (d20): 20");
+    expect(messages[0].content).toContain("MAGIC upgraded to d20!");
+    expect(messages[1].flavor).toBe(`MAGIC ${die.toUpperCase()} Continued Roll`);
+    expect(messages[1].content).toContain(`Rolling MAGIC (${die} continued): 7`);
+    expect(messages[1].content).toContain('<label>Mana Tokens (');
+    expect(messages[1].content).toContain('data-stat="tech"');
+    expect(actor.update).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["modern", "hot", "HOT"],
+    ["fantasy", "hot", "ALLURE"],
+    ["fantasy", "tech", "MAGIC"],
+  ])("uses %s %s in the previous-roll dialog", async (theme, stat, label) => {
+    const { runtime, actor } = prepareRoll(theme);
+    runtime.context.Dialog = { confirm: vi.fn().mockResolvedValue(false) };
+    runtime.context.ui = { notifications: { warn: vi.fn() } };
+    runInContext(`activeRollSequences.set("actor-${stat}", "previous")`, runtime.context);
+
+    await runtime.context.createInteractiveDiceRoll(actor, stat, 6);
+
+    expect(runtime.context.Dialog.confirm.mock.calls[0][0].content)
+      .toContain(`<strong>${label}</strong>`);
+    expect(runtime.context.ui.notifications.warn)
+      .toHaveBeenCalledWith(`Previous ${stat.toUpperCase()} roll is still active. Please complete it before rolling again.`);
   });
 });
