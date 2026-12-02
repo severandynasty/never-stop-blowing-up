@@ -5,9 +5,14 @@ yarn-debug.log*
 yarn-error.log*
 package-lock.json
 
+# Foundry compendium locks
+packs/**/LOCK
+packs/**/*.lock
+
 # Development files
 *.tmp
 *.log
+!packs/**/*.log
 *.bak
 *.orig
 *~
