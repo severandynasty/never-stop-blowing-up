@@ -22,8 +22,9 @@ The browser/runtime implementation is written as Foundry ES module code in `scri
 ```text
 assets/                         Dice images and ability SVG artwork
 game_data/                      Editable source content
-  abilities.csv                 Individual ability source rows
-  group_abilities.csv           Group-ability source rows
+  editions/
+    modern/                     Modern individual and group ability sources
+    fantasy/                    Fantasy individual and group ability sources
   game_rules.md                 Rules reference source
   system_guide.md               Foundry usage source
 lang/
@@ -240,18 +241,20 @@ Editable content sources are stored in `game_data/`.
 
 For individual abilities:
 
-1. CSV rows are read from `game_data/abilities.csv`.
+1. CSV rows are read from each edition's `game_data/editions/<edition>/abilities.csv`.
 2. Names are converted to slug-style icon paths.
 3. Entries are mapped to item objects.
-4. JSON-lines are written to `packs/abilities.db`.
+4. Icon paths are checked for missing files and collisions.
+5. JSON-lines are written to `packs/abilities.db` (Modern) or `packs/fantasy-abilities.db` (Fantasy).
 
 For group abilities:
 
-1. CSV rows are read from `game_data/group_abilities.csv`.
+1. CSV rows are read from each edition's `game_data/editions/<edition>/group_abilities.csv`.
 2. Group suite and die requirements are parsed from parenthetical text.
 3. Rows are sorted by die tier and suite.
 4. Entries are mapped to `group-ability` item objects.
-5. JSON-lines are written to `packs/group-abilities.db`.
+5. Icon paths are checked for missing files and collisions.
+6. JSON-lines are written to `packs/group-abilities.db` (Modern) or `packs/fantasy-group-abilities.db` (Fantasy).
 
 The build script is exposed through:
 
@@ -262,6 +265,7 @@ npm run rebuild
 ```
 
 Both item build functions generate UUID-based `_id` values. The script does not currently rebuild the rules and system-guide journal packs.
+The Modern and Fantasy item packs are declared in the system manifest.
 
 The CSV and generated pack directories are both committed. Future work should treat generated packs consistently and validate source-to-pack parity.
 
@@ -273,12 +277,15 @@ The manifest declares:
 |---|---|---|---|
 | abilities | Item | `packs/abilities.db` | Individual player abilities |
 | group-abilities | Item | `packs/group-abilities.db` | Team/group abilities |
+| fantasy-abilities | Item | `packs/fantasy-abilities.db` | Fantasy individual abilities |
+| fantasy-group-abilities | Item | `packs/fantasy-group-abilities.db` | Fantasy group abilities |
 | rules-reference | JournalEntry | `packs/rules-reference.db` | Core rules |
 | system-guide | JournalEntry | `packs/system-guide.db` | Foundry usage guide |
 
-Ability entries point to SVG artwork under `assets/abilities/`.
-
-Group-ability entries point to SVG artwork under `assets/individual-group-abilities/`.
+The builder points each edition's ability and group-ability entries to SVG artwork under
+`assets/editions/<edition>/abilities/` and `assets/editions/<edition>/individual-group-abilities/`.
+The rebuilt item packs use the new paths; existing actor-embedded items may
+still reference the former paths, which no longer resolve.
 
 The journal compendiums contain prebuilt Foundry document JSON rather than being generated from Markdown at build time.
 

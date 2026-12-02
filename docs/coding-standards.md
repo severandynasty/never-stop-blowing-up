@@ -192,10 +192,11 @@ Do not silently change one representation without identifying related representa
 
 ### Assets
 
-- Ability icons use `assets/abilities/<slug>.svg`.
-- Individual group-ability icons use `assets/individual-group-abilities/<slug>.svg`.
+- Modern ability icons use `assets/editions/modern/abilities/<slug>.svg`.
+- Modern individual group-ability icons use `assets/editions/modern/individual-group-abilities/<slug>.svg`.
+- Fantasy placeholders use the corresponding directories under `assets/editions/fantasy/`.
 - Dice icons use `assets/dice/d4.png` through `assets/dice/d20.png`.
-- Preserve asset paths in item data unless a migration updates every reference.
+- Existing item data may still use the former Modern paths and needs a separate migration.
 - Check that a source row has a corresponding icon before publishing changes.
 
 ### CSV

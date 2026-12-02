@@ -29,6 +29,20 @@
       "system": "never-stop-blowing-up"
     },
     {
+      "name": "fantasy-abilities",
+      "label": "Fantasy Player Abilities",
+      "path": "packs/fantasy-abilities.db",
+      "type": "Item",
+      "system": "never-stop-blowing-up"
+    },
+    {
+      "name": "fantasy-group-abilities",
+      "label": "Fantasy Group Abilities",
+      "path": "packs/fantasy-group-abilities.db",
+      "type": "Item",
+      "system": "never-stop-blowing-up"
+    },
+    {
       "name": "rules-reference",
       "label": "Game Rules",
       "path": "packs/rules-reference.db",

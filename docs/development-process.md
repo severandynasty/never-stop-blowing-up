@@ -42,8 +42,9 @@ Current candidate sources:
 |---|---|
 | Actor and item field names | `template.json` and runtime usage in `scripts/nsbu.js` |
 | Foundry manifest and packs | `system.json` |
-| Individual ability content | `game_data/abilities.csv` |
-| Group-ability content | `game_data/group_abilities.csv` |
+| Modern individual ability content | `game_data/editions/modern/abilities.csv` |
+| Modern group-ability content | `game_data/editions/modern/group_abilities.csv` |
+| Fantasy ability content | CSVs in `game_data/editions/fantasy/` |
 | Runtime behavior | `scripts/nsbu.js`, templates, and Foundry hooks |
 | Sheet layout | Templates plus `styles/styles.css` |
 | Rules prose | `game_data/game_rules.md` |

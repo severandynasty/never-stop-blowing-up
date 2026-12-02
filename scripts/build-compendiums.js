@@ -2,6 +2,18 @@ const fs = require('fs');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
 
+const editions = {
+    modern: { abilities: 'abilities.db', groupAbilities: 'group-abilities.db' },
+    fantasy: { abilities: 'fantasy-abilities.db', groupAbilities: 'fantasy-group-abilities.db' }
+};
+
+function getEdition(edition) {
+    if (!Object.prototype.hasOwnProperty.call(editions, edition)) {
+        throw new Error(`Unknown edition: ${edition}`);
+    }
+    return editions[edition];
+}
+
 // Helper function to convert CSV to array of objects with proper quote handling
 function parseCSV(csvContent) {
     const lines = csvContent.trim().split('\n');
@@ -64,18 +76,34 @@ function createSlug(name) {
         .replace(/^-|-$/g, '');
 }
 
+function validateIcons(entries) {
+    const seen = new Set();
+    const systemPrefix = 'systems/never-stop-blowing-up/';
+    for (const entry of entries) {
+        if (seen.has(entry.img)) {
+            throw new Error(`Duplicate icon path: ${entry.img}`);
+        }
+        seen.add(entry.img);
+        const assetPath = path.join(__dirname, '..', entry.img.slice(systemPrefix.length));
+        if (!fs.existsSync(assetPath)) {
+            throw new Error(`Missing icon: ${entry.img}`);
+        }
+    }
+}
+
 // Build individual abilities compendium
-function buildAbilitiesCompendium() {
-    console.log('📋 Building abilities compendium...');
+function buildAbilitiesCompendium(edition = 'modern') {
+    const config = getEdition(edition);
+    console.log(`📋 Building ${edition} abilities compendium...`);
     
-    const csvPath = path.join(__dirname, '../game_data/abilities.csv');
+    const csvPath = path.join(__dirname, '../game_data/editions', edition, 'abilities.csv');
     const csvContent = fs.readFileSync(csvPath, 'utf8');
     const abilities = parseCSV(csvContent);
     
     const compendiumEntries = abilities.map((ability, index) => {
         const name = ability['Ability Name'];
         const slug = createSlug(name);
-        const iconPath = `systems/never-stop-blowing-up/assets/abilities/${slug}.svg`;
+        const iconPath = `systems/never-stop-blowing-up/assets/editions/${edition}/abilities/${slug}.svg`;
         
         // Generate more unique ID using timestamp + index to avoid collisions
         const uniqueId = uuidv4().replace(/-/g, '').substring(0, 16);
@@ -97,8 +125,9 @@ function buildAbilitiesCompendium() {
         };
     });
     
+    validateIcons(compendiumEntries);
     // Write compendium entries to .db file (NeDB format)
-    const outputPath = path.join(__dirname, '../packs/abilities.db');
+    const outputPath = path.join(__dirname, '../packs', config.abilities);
     const content = compendiumEntries.map(entry => JSON.stringify(entry)).join('\n');
     fs.writeFileSync(outputPath, content);
     
@@ -107,10 +136,11 @@ function buildAbilitiesCompendium() {
 }
 
 // Build group abilities compendium (consolidated - individual abilities organized by unlock dice size)
-function buildGroupAbilitiesCompendium() {
-    console.log('🌟 Building consolidated group abilities compendium...');
+function buildGroupAbilitiesCompendium(edition = 'modern') {
+    const config = getEdition(edition);
+    console.log(`🌟 Building consolidated ${edition} group abilities compendium...`);
     
-    const csvPath = path.join(__dirname, '../game_data/group_abilities.csv');
+    const csvPath = path.join(__dirname, '../game_data/editions', edition, 'group_abilities.csv');
     const csvContent = fs.readFileSync(csvPath, 'utf8');
     const groupAbilities = parseCSV(csvContent);
     
@@ -146,7 +176,7 @@ function buildGroupAbilitiesCompendium() {
         const suiteSlug = createSlug(suiteName);
         const abilitySlug = createSlug(abilityName);
         const fileName = `${suiteSlug}-${abilitySlug}.svg`;
-        const iconPath = `systems/never-stop-blowing-up/assets/individual-group-abilities/${fileName}`;
+        const iconPath = `systems/never-stop-blowing-up/assets/editions/${edition}/individual-group-abilities/${fileName}`;
         
         // Generate more unique ID using timestamp + index to avoid collisions
         const uniqueId = uuidv4().replace(/-/g, '').substring(0, 16);
@@ -172,8 +202,9 @@ function buildGroupAbilitiesCompendium() {
         };
     });
     
+    validateIcons(compendiumEntries);
     // Write compendium entries to .db file (NeDB format)
-    const outputPath = path.join(__dirname, '../packs/group-abilities.db');
+    const outputPath = path.join(__dirname, '../packs', config.groupAbilities);
     const content = compendiumEntries.map(entry => JSON.stringify(entry)).join('\n');
     fs.writeFileSync(outputPath, content);
     
@@ -186,17 +217,20 @@ function main() {
     console.log('🎬 Building NSBU Compendiums with Icons...\n');
     
     try {
-        const abilitiesCount = buildAbilitiesCompendium();
-        const groupAbilitiesCount = buildGroupAbilitiesCompendium();
+        let total = 0;
+        for (const edition of Object.keys(editions)) {
+            const abilitiesCount = buildAbilitiesCompendium(edition);
+            const groupAbilitiesCount = buildGroupAbilitiesCompendium(edition);
+            total += abilitiesCount + groupAbilitiesCount;
+            console.log(`📋 ${edition}: ${abilitiesCount} abilities, ${groupAbilitiesCount} group abilities`);
+        }
         
         console.log('\n🎯 Compendium Build Complete!');
-        console.log(`📋 Individual Abilities: ${abilitiesCount}`);
-        console.log(`🌟 Group Abilities (by dice requirement): ${groupAbilitiesCount}`);
-        console.log(`💥 Total: ${abilitiesCount + groupAbilitiesCount} entries`);
+        console.log(`💥 Total: ${total} entries`);
         
         console.log('\n📂 Icon Paths Used:');
-        console.log('   Individual: systems/never-stop-blowing-up/assets/abilities/*.svg');
-        console.log('   Group Abilities: systems/never-stop-blowing-up/assets/individual-group-abilities/*.svg');
+        console.log('   Individual: systems/never-stop-blowing-up/assets/editions/<edition>/abilities/*.svg');
+        console.log('   Group Abilities: systems/never-stop-blowing-up/assets/editions/<edition>/individual-group-abilities/*.svg');
         
     } catch (error) {
         console.error('❌ Error building compendiums:', error);
