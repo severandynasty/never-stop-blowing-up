@@ -23,17 +23,27 @@ The browser/runtime implementation is written as Foundry ES module code in `scri
 assets/                         Dice images and ability SVG artwork
 game_data/                      Editable source content
   editions/
-    modern/                     Modern individual and group ability sources
-    fantasy/                    Fantasy individual and group ability sources
-  game_rules.md                 Rules reference source
-  system_guide.md               Foundry usage source
+    modern/
+      abilities.csv             Modern individual ability source
+      group_abilities.csv       Modern group-ability source
+      game_rules.md             Modern rules reference source
+      system_guide.md           Modern Foundry usage source
+    fantasy/
+      abilities.csv             Fantasy individual ability source
+      group_abilities.csv       Fantasy group-ability source
+      game_rules.md             Fantasy rules reference source
+      system_guide.md           Fantasy Foundry usage source
 lang/
   en.json                       English localization strings
 packs/
-  abilities.db                  Foundry individual-ability compendium
-  group-abilities.db            Foundry group-ability compendium
-  rules-reference.db            Foundry rules JournalEntry pack
-  system-guide.db               Foundry system-guide JournalEntry pack
+  abilities.db                  Modern individual-ability compendium
+  group-abilities.db            Modern group-ability compendium
+  fantasy-abilities.db          Fantasy individual-ability compendium
+  fantasy-group-abilities.db    Fantasy group-ability compendium
+  rules-reference.db            Modern rules JournalEntry pack
+  system-guide.db               Modern guide JournalEntry pack
+  fantasy-rules-reference.db    Fantasy rules JournalEntry pack
+  fantasy-system-guide.db       Fantasy guide JournalEntry pack
 scripts/
   nsbu.js                       Main Foundry runtime module
   build-compendiums.js          CSV-to-compendium build script
@@ -264,10 +274,14 @@ npm run build
 npm run rebuild
 ```
 
-Both item build functions generate UUID-based `_id` values. The script does not currently rebuild the rules and system-guide journal packs.
-The Modern and Fantasy item packs are declared in the system manifest.
+Item entries and journal/page documents receive UUID-based `_id` values.
+The builder creates the Modern and Fantasy item packs and generates each
+edition's rules and system-guide JournalEntry packs from its Markdown sources.
+All eight packs are declared in the system manifest.
 
-The CSV and generated pack directories are both committed. Future work should treat generated packs consistently and validate source-to-pack parity.
+Edition-specific CSV/Markdown sources and generated pack files are committed.
+Future work should treat generated packs consistently and validate
+source-to-pack parity.
 
 ## Compendiums
 
@@ -275,19 +289,23 @@ The manifest declares:
 
 | Pack | Type | Path | Purpose |
 |---|---|---|---|
-| abilities | Item | `packs/abilities.db` | Individual player abilities |
-| group-abilities | Item | `packs/group-abilities.db` | Team/group abilities |
+| abilities | Item | `packs/abilities.db` | Modern individual player abilities |
+| group-abilities | Item | `packs/group-abilities.db` | Modern team/group abilities |
 | fantasy-abilities | Item | `packs/fantasy-abilities.db` | Fantasy individual abilities |
 | fantasy-group-abilities | Item | `packs/fantasy-group-abilities.db` | Fantasy group abilities |
-| rules-reference | JournalEntry | `packs/rules-reference.db` | Core rules |
-| system-guide | JournalEntry | `packs/system-guide.db` | Foundry usage guide |
+| rules-reference | JournalEntry | `packs/rules-reference.db` | Modern core rules |
+| system-guide | JournalEntry | `packs/system-guide.db` | Modern Foundry usage guide |
+| fantasy-rules-reference | JournalEntry | `packs/fantasy-rules-reference.db` | Fantasy core rules |
+| fantasy-system-guide | JournalEntry | `packs/fantasy-system-guide.db` | Fantasy Foundry usage guide |
 
 The builder points each edition's ability and group-ability entries to SVG artwork under
 `assets/editions/<edition>/abilities/` and `assets/editions/<edition>/individual-group-abilities/`.
 The rebuilt item packs use the new paths; existing actor-embedded items may
 still reference the former paths, which no longer resolve.
 
-The journal compendiums contain prebuilt Foundry document JSON rather than being generated from Markdown at build time.
+Journal compendiums are generated from edition-specific Markdown. The rules
+document is emitted as one JournalEntry page; system-guide sections are
+emitted as separate JournalEntry pages.
 
 ## Styling
 

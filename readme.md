@@ -5,42 +5,27 @@ A custom tabletop RPG system for Foundry Virtual Tabletop, inspired by Kids on B
 ## Features
 
 - Custom character sheets for PCs and NPCs, each with unique layouts and fields
-- **Player Abilities compendium** - 36 abilities organized by category for individual characters
-- **Group Abilities compendium** - 27 team-based abilities organized by die progression (d6-d20)
-- **Rules Reference Journal** - Quick access to core mechanics and full rulebook
+- Modern and Fantasy individual-ability and group-ability compendiums
+- Edition-specific rules and Foundry system-guide journals
 - Dice macros for fast gameplay with exploding dice mechanics
 - Die progression system (d4 → d6 → d8 → d10 → d12 → d20)
 - Option to use either a d20 or d100 when a player blows up a d20 stat, configure in the Game Settings menu
-- Turbo Token tracking and management
+- Edition-aware Token terminology and tracking
 - Designed for Foundry VTT v12.343
 
 ## Compendiums
 
-### Player Abilities
-36 individual abilities that can be dragged onto the character sheets
+### Modern Edition
 
-### Group Abilities  
-27 team abilities organized by group suite and die requirement:
-- **d6:** Criminal Conspiracy, La Familia
-- **d8:** Diesel Circus, Tactical Command
-- **d10:** Alpha Squad, Marauders
-- **d12:** The Continentals, The Ones
-- **d20:** Bustin' Makes Me Feel Good
+Modern packs contain 35 individual abilities and 27 team abilities.
 
-### Rules Reference
-Complete game reference including:
-- Core mechanics and stats
-- Quick reference tables
-- Turbo Token rules
-- Player Abilities
-- Group Abilities
+### Fantasy Edition
 
-### System Guide
-Complete game system documentation including:
-- Building players and NPCs
-- Using the dice roller
-- Spending tokens
-- Giving tokens to other players
+Fantasy packs contain 37 individual abilities and 27 team abilities, with
+Fantasy-specific names and descriptions.
+
+Each edition has its own rules-reference and system-guide journal pack.
+Generated pack labels identify the edition.
 
 ## Installation
 
@@ -56,9 +41,9 @@ Complete game system documentation including:
 - Drag and drop abilities from the appropriate compendium onto actor sheets.
 - Click the appropriate dice button for any check.  They will blow up if:
     - A natural maximum value is rolled (e.g. 4 on a d4)
-    - The player adds available Turbo Tokens to the roll using the +/- buttons in the roll dialog to increase the roll value to the max.
+    - The player adds available Tokens to the roll using the +/- buttons in the roll dialog to increase the roll value to the max.
     - The player clicks the 💥 Auto Blow Up button.
-- The player can add tokens to their sheet (for example if another player in the scene gives them to the player) and then click the 🔄 Refresh button to update the available number of tokens.
+- The player can add tokens to their sheet (for example, when another player gives them tokens) and then click the 🔄 Refresh button to update the available number.
 - Once the player is satisfied with the roll they complete it by clicking the button at the bottom of the roll dialog.
 
 ## Credits

@@ -4,9 +4,8 @@ Welcome to Never Stop Blowing Up, the explosive tabletop RPG where action never 
 
 ## Quick Access
 
-**Digital Rulebook PDF:** [📖 Open Full Rules PDF](../assets/Never_Stop_Blowing_Up_Rules.pdf)
-
-*Right-click the link above and select "Open in New Tab" or "Save Link As" to download the complete rulebook.*
+The full-rulebook PDF is not included in this repository. This document and
+the Modern Game Rules journal pack are the available rules reference.
 
 # How to Play
 
@@ -188,10 +187,7 @@ New ‘group suites’ of abilities are unlocked for purchase once all players r
 
 ## 📖 Compendiums Available
 
-- **Player Abilities:** Individual character abilities
-- **Group Abilities:** Team-based powers
-- **Rules Reference:** Journal with quick rules and full PDF access
-
----
-
-**For complete rules, character creation, and advanced mechanics, see the full PDF rulebook linked above.**
+- **Modern Player Abilities:** Individual character abilities
+- **Modern Group Abilities:** Team-based powers
+- **Modern Game Rules:** Rules reference journal
+- **Modern System Guide:** Foundry usage guide

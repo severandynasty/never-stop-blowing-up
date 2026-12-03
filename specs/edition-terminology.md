@@ -29,6 +29,12 @@ not define runtime edition switching.
 | --- | --- | --- |
 | `tokens` | Turbo Tokens | Mana Tokens |
 
+## Gameplay Term Labels
+
+| Internal Mechanic | Modern | Fantasy |
+|------------------|---------|----------|
+| trackRestart | Track Restart | Reincarnation |
+
 For example, “Beast Taming” is a display label for `drive`; it does not restrict
 the stat’s use to riding.
 
@@ -40,6 +46,9 @@ the stat’s use to riding.
 - Character and NPC sheets, interactive roll controls, chat-card displays,
   New Episode confirmation dialogs, and token-related notifications use the
   selected edition’s resource label wherever they display that resource.
+- The character sheet's Track Restart controls and their activation and
+  deactivation notifications use the selected edition's gameplay term. The
+  NPC sheet has no Track Restart controls.
 - Modern labels match the existing names exactly as listed in the tables.
 - Each label refers to the same stat, resource, and controls in both editions.
 - Roll cards and dialogs preserve their existing uppercase presentation where
@@ -52,5 +61,7 @@ the stat’s use to riding.
 
 - Stat keys remain unchanged.
 - The resource field remains `system.turboTokens`.
+- Track Restart state remains in `system.trackRestart` and continues to use
+  the existing reset and roll mechanics.
 - Actor data, item data, internal game data, and gameplay rules are not renamed
   or altered by a terminology lookup.

@@ -15,6 +15,10 @@ export function getTokenLabel(theme) {
   return getTheme(theme).tokenLabel;
 }
 
+export function getTrackRestartLabel(theme) {
+  return getTheme(theme).trackRestartLabel;
+}
+
 function getTheme(theme) {
   if (!Object.prototype.hasOwnProperty.call(themes, theme)) {
     throw new Error(`Unknown theme: ${theme}`);

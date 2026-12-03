@@ -1,10 +1,51 @@
 const fs = require('fs');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
+const { marked } = require('marked');
 
 const editions = {
-    modern: { abilities: 'abilities.db', groupAbilities: 'group-abilities.db' },
-    fantasy: { abilities: 'fantasy-abilities.db', groupAbilities: 'fantasy-group-abilities.db' }
+    modern: {
+        abilities: 'abilities.db',
+        groupAbilities: 'group-abilities.db',
+        journals: {
+            gameRules: {
+                source: 'game_rules.md',
+                output: 'rules-reference.db',
+                name: 'Never Stop Blowing Up - Modern Game Rules',
+                pageName: 'Game Rules',
+                icon: 'icons/svg/book.svg'
+            },
+            systemGuide: {
+                source: 'system_guide.md',
+                output: 'system-guide.db',
+                name: 'Never Stop Blowing Up - Modern System Guide',
+                pageName: 'System Overview',
+                splitSections: true,
+                icon: 'icons/svg/d20-black.svg'
+            }
+        }
+    },
+    fantasy: {
+        abilities: 'fantasy-abilities.db',
+        groupAbilities: 'fantasy-group-abilities.db',
+        journals: {
+            gameRules: {
+                source: 'game_rules.md',
+                output: 'fantasy-rules-reference.db',
+                name: 'Never Stop Blowing Up - Fantasy Game Rules',
+                pageName: 'Game Rules',
+                icon: 'icons/svg/book.svg'
+            },
+            systemGuide: {
+                source: 'system_guide.md',
+                output: 'fantasy-system-guide.db',
+                name: 'Never Stop Blowing Up - Fantasy System Guide',
+                pageName: 'System Overview',
+                splitSections: true,
+                icon: 'icons/svg/d20-black.svg'
+            }
+        }
+    }
 };
 
 function getEdition(edition) {
@@ -212,21 +253,120 @@ function buildGroupAbilitiesCompendium(edition = 'modern') {
     return compendiumEntries.length;
 }
 
+function markdownToJournalPages(markdown, defaultPageName, splitSections = false) {
+    let content = markdown
+        .replace(/^\uFEFF/, '')
+        .replace(/^#\s+[^\r\n]+\r?\n+/, '')
+        .trim();
+
+    if (!splitSections) {
+        return [{ name: defaultPageName, content: marked.parse(content) }];
+    }
+
+    content = content.replace(/^(?:[ \t]*---[ \t]*(?:\r?\n|$))+/, '').trim();
+    const lines = content.split(/\r?\n/);
+    const pages = [];
+    let currentPage = null;
+    let preamble = [];
+
+    for (const line of lines) {
+        const heading = line.match(/^##\s+(.+?)\s*#*\s*$/);
+        if (heading) {
+            if (currentPage) {
+                pages.push(currentPage);
+            } else if (preamble.some((entry) => entry.trim())) {
+                pages.push({
+                    name: defaultPageName,
+                    lines: preamble
+                });
+            }
+            currentPage = { name: heading[1], lines: [line] };
+        } else if (currentPage) {
+            currentPage.lines.push(line);
+        } else {
+            preamble.push(line);
+        }
+    }
+
+    if (currentPage) {
+        pages.push(currentPage);
+    } else if (preamble.some((entry) => entry.trim())) {
+        pages.push({ name: defaultPageName, lines: preamble });
+    }
+
+    return pages.map((page) => ({
+        name: page.name,
+        content: marked.parse(page.lines.join('\n').trim())
+    }));
+}
+
+function buildJournalCompendium(edition = 'modern', journalType) {
+    const config = getEdition(edition);
+    const journalConfig = config.journals[journalType];
+    if (!journalConfig) {
+        throw new Error(`Unknown journal type for ${edition}: ${journalType}`);
+    }
+
+    const sourcePath = path.join(__dirname, '../game_data/editions', edition, journalConfig.source);
+    const markdown = fs.readFileSync(sourcePath, 'utf8');
+    const pages = markdownToJournalPages(
+        markdown,
+        journalConfig.pageName,
+        journalConfig.splitSections
+    ).map((page, index) => ({
+        _id: uuidv4().replace(/-/g, '').substring(0, 16),
+        name: page.name,
+        type: 'text',
+        title: { show: true, level: 1 },
+        text: { format: 1, content: page.content },
+        image: {},
+        video: {},
+        src: null,
+        sort: index * 100000,
+        ownership: { default: -1 },
+        flags: {}
+    }));
+
+    const journalEntry = {
+        _id: uuidv4().replace(/-/g, '').substring(0, 16),
+        name: journalConfig.name,
+        type: 'JournalEntry',
+        img: journalConfig.icon,
+        system: {},
+        effects: [],
+        pages,
+        folder: null,
+        sort: 0,
+        ownership: { default: -1 },
+        flags: {}
+    };
+
+    const outputPath = path.join(__dirname, '../packs', journalConfig.output);
+    fs.writeFileSync(outputPath, JSON.stringify(journalEntry));
+    console.log(`✅ Created ${pages.length} pages in ${journalConfig.output}`);
+    return pages.length;
+}
+
 // Main execution
 function main() {
     console.log('🎬 Building NSBU Compendiums with Icons...\n');
     
     try {
-        let total = 0;
+        let itemTotal = 0;
+        let journalPackCount = 0;
         for (const edition of Object.keys(editions)) {
             const abilitiesCount = buildAbilitiesCompendium(edition);
             const groupAbilitiesCount = buildGroupAbilitiesCompendium(edition);
-            total += abilitiesCount + groupAbilitiesCount;
+            itemTotal += abilitiesCount + groupAbilitiesCount;
+            const rulesPageCount = buildJournalCompendium(edition, 'gameRules');
+            const guidePageCount = buildJournalCompendium(edition, 'systemGuide');
+            journalPackCount += 2;
             console.log(`📋 ${edition}: ${abilitiesCount} abilities, ${groupAbilitiesCount} group abilities`);
+            console.log(`📖 ${edition}: ${rulesPageCount} rules page(s), ${guidePageCount} guide page(s)`);
         }
         
         console.log('\n🎯 Compendium Build Complete!');
-        console.log(`💥 Total: ${total} entries`);
+        console.log(`💥 Total: ${itemTotal} item entries; generated ${journalPackCount} journal packs`);
         
         console.log('\n📂 Icon Paths Used:');
         console.log('   Individual: systems/never-stop-blowing-up/assets/editions/<edition>/abilities/*.svg');
@@ -243,4 +383,10 @@ if (require.main === module) {
     main();
 }
 
-module.exports = { buildAbilitiesCompendium, buildGroupAbilitiesCompendium, main };
+module.exports = {
+    buildAbilitiesCompendium,
+    buildGroupAbilitiesCompendium,
+    buildJournalCompendium,
+    markdownToJournalPages,
+    main
+};

@@ -15,13 +15,13 @@ This system guide explains how to use the Foundry VTT implementation, including:
 - Portrait management
 - Compendium usage
 
-***Note:** For the core game rules, mechanics, and lore, see the **Game Rules** compendium.*
+***Note:** For the core game rules, mechanics, and lore, see the **Modern Game Rules** compendium.*
 
 ### Quick Start
 
 1. **Create a Character:** Use the Actor Directory to create a new character
 2. **Set Up Stats:** All skills start at d4 - use the dice buttons to roll
-3. **Add Abilities:** Drag abilities from the Player Abilities compendium
+3. **Add Abilities:** Drag abilities from the Modern Player Abilities compendium
 4. **Start Playing:** Click dice to roll, spend turbo tokens to enhance rolls
 
 ---
@@ -174,17 +174,17 @@ When your die result reaches the maximum value (naturally or with tokens):
 
 The system includes several compendiums with pre-built content:
 
-- **Player Abilities:** Individual character abilities
-- **Group Abilities:** Team-based coordination abilities
-- **Game Rules:** Complete core game rules and mechanics
-- **System Guide:** This guide for using Foundry VTT features
+- **Modern Player Abilities:** Individual character abilities
+- **Modern Group Abilities:** Team-based coordination abilities
+- **Modern Game Rules:** Core game rules and mechanics
+- **Modern System Guide:** This guide for using Foundry VTT features
 
 ### Adding Abilities to Characters
 
-#### From Player Abilities Compendium
+#### From Modern Player Abilities
 
 1. Open the **Compendium Directory**
-2. Click **Player Abilities**
+2. Click **Modern Player Abilities**
 3. Browse available abilities
 4. Drag desired abilities to your character sheet
 5. Abilities appear in the "Abilities" section
@@ -197,7 +197,7 @@ Team-based abilities unlock as your group advances, all members of the party mus
 #### Using Group Abilities
 
 1. All team members must reach the required die level
-2. GM or players drag abilities from Group Abilities compendium
+2. GM or players drag abilities from Modern Group Abilities compendium
 3. Abilities can be shared among team members
 4. Coordinate usage during play
 

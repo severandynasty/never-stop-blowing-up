@@ -47,9 +47,11 @@ Current candidate sources:
 | Fantasy ability content | CSVs in `game_data/editions/fantasy/` |
 | Runtime behavior | `scripts/nsbu.js`, templates, and Foundry hooks |
 | Sheet layout | Templates plus `styles/styles.css` |
-| Rules prose | `game_data/game_rules.md` |
-| Foundry usage prose | `game_data/system_guide.md` |
-| Generated item packs | Output of `scripts/build-compendiums.js` |
+| Modern rules prose | `game_data/editions/modern/game_rules.md` |
+| Modern Foundry usage prose | `game_data/editions/modern/system_guide.md` |
+| Fantasy rules prose | `game_data/editions/fantasy/game_rules.md` |
+| Fantasy Foundry usage prose | `game_data/editions/fantasy/system_guide.md` |
+| Generated item and journal packs | Output of `scripts/build-compendiums.js` |
 
 No source should be treated as sufficient to silently override another when they describe conflicting behavior.
 

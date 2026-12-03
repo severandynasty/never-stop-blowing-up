@@ -11,4 +11,5 @@ export const fantasyTheme = {
     sneak: "Sneak",
   },
   tokenLabel: "Mana Tokens",
+  trackRestartLabel: "Reincarnation",
 };

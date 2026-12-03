@@ -1,5 +1,5 @@
 import { getInjuryAdjustedTokenInfo } from "./rules/injury-adjusted-token-cost.js";
-import { getStatLabel, getTokenLabel } from "./themes/theme-manager.js";
+import { getStatLabel, getTokenLabel, getTrackRestartLabel } from "./themes/theme-manager.js";
 
 function getRollStatLabel(stat) {
   return getStatLabel(game.settings.get("never-stop-blowing-up", "theme"), stat).toUpperCase();
@@ -7,6 +7,10 @@ function getRollStatLabel(stat) {
 
 function getThemeTokenLabel() {
   return getTokenLabel(game.settings.get("never-stop-blowing-up", "theme"));
+}
+
+function getThemeTrackRestartLabel() {
+  return getTrackRestartLabel(game.settings.get("never-stop-blowing-up", "theme"));
 }
 
 // Debug logging helper function
@@ -1899,7 +1903,7 @@ class NSBUActorSheet extends ActorSheet {
         const advantageKey = `${this.actor.id}-${stat}`;
         trackRestartStates.set(advantageKey, true);
         
-        ui.notifications.info(`Track Restart activated for ${stat.toUpperCase()}! Stat reset to d4 and advantage enabled.`);
+        ui.notifications.info(`${getThemeTrackRestartLabel()} activated for ${stat.toUpperCase()}! Stat reset to d4 and advantage enabled.`);
       } else {
         // Disable advantage for this actor/stat combination
         const advantageKey = `${this.actor.id}-${stat}`;
@@ -1910,7 +1914,7 @@ class NSBUActorSheet extends ActorSheet {
         updateData[`system.trackRestart.${stat}`] = false;
         await this.actor.update(updateData);
         
-        ui.notifications.info(`Track Restart disabled for ${stat.toUpperCase()}.`);
+        ui.notifications.info(`${getThemeTrackRestartLabel()} disabled for ${stat.toUpperCase()}.`);
       }
       
       // Force a sheet re-render to ensure UI state is properly updated
@@ -2486,6 +2490,10 @@ Hooks.once("init", () => {
 
   Handlebars.registerHelper("themeTokenLabel", function() {
     return getThemeTokenLabel();
+  });
+
+  Handlebars.registerHelper("themeTrackRestartLabel", function() {
+    return getThemeTrackRestartLabel();
   });
 
   Handlebars.registerHelper("stripSortPrefix", function(name) {

@@ -19,10 +19,11 @@ Presentation code reads that value when rendering labels.
 ThemeManager currently provides stat and Token terminology mappings. It does
 not own ability data or build compendia.
 
-The ability and group-ability builders read edition-specific CSV sources and
-rewrite separate Modern and Fantasy item packs. Generated entries receive
-random UUID-derived IDs on each build. The system manifest statically declares
-the Modern and Fantasy packs. Items dragged onto
+The compendium builder reads edition-specific ability CSV and rules/system-guide
+Markdown sources. It rewrites separate Modern and Fantasy item packs and
+JournalEntry packs. Generated documents receive random UUID-derived IDs on
+each build. The system manifest statically declares the Modern and Fantasy
+packs. Items dragged onto
 actors become embedded copies and do not automatically update when a source
 compendium changes.
 

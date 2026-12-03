@@ -16,14 +16,14 @@
   "packs": [
     {
       "name": "abilities",
-      "label": "Player Abilities",
+      "label": "Modern Player Abilities",
       "path": "packs/abilities.db",
       "type": "Item",
       "system": "never-stop-blowing-up"
     },
     {
       "name": "group-abilities",
-      "label": "Group Abilities", 
+      "label": "Modern Group Abilities",
       "path": "packs/group-abilities.db",
       "type": "Item",
       "system": "never-stop-blowing-up"
@@ -43,15 +43,29 @@
       "system": "never-stop-blowing-up"
     },
     {
+      "name": "fantasy-rules-reference",
+      "label": "Fantasy Game Rules",
+      "path": "packs/fantasy-rules-reference.db",
+      "type": "JournalEntry",
+      "system": "never-stop-blowing-up"
+    },
+    {
+      "name": "fantasy-system-guide",
+      "label": "Fantasy System Guide",
+      "path": "packs/fantasy-system-guide.db",
+      "type": "JournalEntry",
+      "system": "never-stop-blowing-up"
+    },
+    {
       "name": "rules-reference",
-      "label": "Game Rules",
+      "label": "Modern Game Rules",
       "path": "packs/rules-reference.db",
       "type": "JournalEntry",
       "system": "never-stop-blowing-up"
     },
     {
       "name": "system-guide",
-      "label": "System Guide",
+      "label": "Modern System Guide",
       "path": "packs/system-guide.db",
       "type": "JournalEntry",
       "system": "never-stop-blowing-up"

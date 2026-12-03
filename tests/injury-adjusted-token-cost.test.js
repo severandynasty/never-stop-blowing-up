@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getInjuryAdjustedTokenInfo } from "../scripts/rules/injury-adjusted-token-cost.js";
-import { getStatLabel, getTokenLabel } from "../scripts/themes/theme-manager.js";
+import { getStatLabel, getTokenLabel, getTrackRestartLabel } from "../scripts/themes/theme-manager.js";
 
 // Load runtime handlers without executing Foundry lifecycle hooks.
 function loadRuntime() {
@@ -31,6 +31,7 @@ function loadRuntime() {
     getInjuryAdjustedTokenInfo,
     getStatLabel,
     getTokenLabel,
+    getTrackRestartLabel,
     console,
     setTimeout,
     clearTimeout,
@@ -176,6 +177,33 @@ describe("theme-aware actor sheet token messages", () => {
     });
     expect(runtime.context.ui.notifications.info)
       .toHaveBeenLastCalledWith(`Adrenalized! Gained 10 ${tokenLabel}!`);
+  });
+});
+
+describe("theme-aware Track Restart controls", () => {
+  it.each([
+    ["modern", "Track Restart"],
+    ["fantasy", "Reincarnation"],
+  ])("preserves state and uses %s terminology", async (theme, label) => {
+    const { runtime, actor, sheet, listeners } = loadActorSheet("NSBUActorSheet", theme);
+    const change = listeners.get(".track-restart-checkbox:change");
+
+    await change({ currentTarget: { dataset: { stat: "drive" }, checked: true } });
+    expect(actor.update).toHaveBeenLastCalledWith({
+      "system.stats.drive": 4,
+      "system.trackRestart.drive": true,
+    });
+    expect(runInContext('trackRestartStates.get("actor-drive")', runtime.context)).toBe(true);
+    expect(runtime.context.ui.notifications.info).toHaveBeenLastCalledWith(
+      `${label} activated for DRIVE! Stat reset to d4 and advantage enabled.`,
+    );
+
+    await change({ currentTarget: { dataset: { stat: "drive" }, checked: false } });
+    expect(actor.update).toHaveBeenLastCalledWith({ "system.trackRestart.drive": false });
+    expect(runInContext('trackRestartStates.has("actor-drive")', runtime.context)).toBe(false);
+    expect(runtime.context.ui.notifications.info)
+      .toHaveBeenLastCalledWith(`${label} disabled for DRIVE.`);
+    expect(sheet.render).toHaveBeenCalledTimes(2);
   });
 });
 

@@ -79,13 +79,22 @@ game_data/
     modern/
       abilities.csv
       group_abilities.csv
+      game_rules.md
+      system_guide.md
 
     fantasy/
       abilities.csv
       group_abilities.csv
+      game_rules.md
+      system_guide.md
 ```
 
 The exact directory structure may evolve, but each source file must have a single owning edition.
+
+Edition-specific rules and system-guide Markdown files are authoritative
+journal sources. `scripts/build-compendiums.js` generates separate rules and
+system-guide JournalEntry packs for each edition, alongside the ability item
+packs. Do not edit generated `.db` files as the source of truth.
 
 Generated compendium packs are build artifacts and are not the source of truth.
 

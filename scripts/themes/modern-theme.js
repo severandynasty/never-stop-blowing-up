@@ -11,4 +11,5 @@ export const modernTheme = {
     sneak: "Sneak",
   },
   tokenLabel: "Turbo Tokens",
+  trackRestartLabel: "Track Restart",
 };

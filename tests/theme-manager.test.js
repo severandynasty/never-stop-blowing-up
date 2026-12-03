@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getStatLabel, getTokenLabel } from "../scripts/themes/theme-manager.js";
+import { getStatLabel, getTokenLabel, getTrackRestartLabel } from "../scripts/themes/theme-manager.js";
 
 const statLabels = [
   ["weapons", "Weapons", "Weapons"],
@@ -38,6 +38,17 @@ describe("Token terminology", () => {
 
   it("rejects an invalid theme", () => {
     expect(() => getTokenLabel("unknown")).toThrow("Unknown theme");
+  });
+});
+
+describe("Track Restart terminology", () => {
+  it("uses the Modern and Fantasy labels", () => {
+    expect(getTrackRestartLabel("modern")).toBe("Track Restart");
+    expect(getTrackRestartLabel("fantasy")).toBe("Reincarnation");
+  });
+
+  it("rejects an invalid theme", () => {
+    expect(() => getTrackRestartLabel("unknown")).toThrow("Unknown theme");
   });
 });
 
@@ -89,6 +100,7 @@ describe("Foundry sheet integration", () => {
     });
     const label = helpers.get("themeStatLabel");
     const tokenLabel = helpers.get("themeTokenLabel");
+    const trackRestartLabel = helpers.get("themeTrackRestartLabel");
     for (const template of ["actor-sheet.html", "npc-sheet.html"]) {
       const source = readFileSync(new URL(`../templates/${template}`, import.meta.url), "utf8");
       const keys = [...source.matchAll(/<label>\{\{themeStatLabel "([^"]+)"\}\}<\/label>/g)]
@@ -107,6 +119,16 @@ describe("Foundry sheet integration", () => {
       expect(tokenLabel()).toBe("Turbo Tokens");
       selectedTheme = "fantasy";
       expect(tokenLabel()).toBe("Mana Tokens");
+    }
+
+    const character = readFileSync(new URL("../templates/actor-sheet.html", import.meta.url), "utf8");
+    const controls = [...character.matchAll(
+      /<input type="checkbox" name="system\.trackRestart\.([^"]+)" \{\{#if system\.trackRestart\.\1\}\}checked\{\{\/if\}\}[^>]*class="track-restart-checkbox" data-stat="\1"\/>\s*<span[^>]*>🔄 \{\{themeTrackRestartLabel\}\}<\/span>/g,
+    )];
+    expect(controls.map((match) => match[1])).toEqual(statLabels.map(([key]) => key));
+    for (const [theme, expected] of [["modern", "Track Restart"], ["fantasy", "Reincarnation"]]) {
+      selectedTheme = theme;
+      expect(trackRestartLabel()).toBe(expected);
     }
   });
 });
