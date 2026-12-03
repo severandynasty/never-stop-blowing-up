@@ -104,6 +104,50 @@
   --nsbu-item-badge-secondary: var(--nsbu-panel);
 }
 
+/* System journals keep Foundry's structure; Fantasy uses parchment and ink. */
+[data-nsbu-journal][data-nsbu-edition="fantasy"] {
+  --nsbu-journal-paper: #f2e6ce;
+  --nsbu-journal-ink: #2a201b;
+  --nsbu-journal-heading: #4a3326;
+  --nsbu-journal-link: #245563;
+}
+
+[data-nsbu-journal][data-nsbu-edition="fantasy"].journal-entry .journal-entry-content,
+[data-nsbu-journal][data-nsbu-edition="fantasy"].journal-entry-page > .window-content {
+  background: var(--nsbu-journal-paper);
+  color: var(--nsbu-journal-ink);
+  font-family: var(--nsbu-font-body);
+}
+
+[data-nsbu-journal][data-nsbu-edition="fantasy"] .journal-sidebar {
+  background: var(--nsbu-surface);
+  color: var(--nsbu-text);
+}
+
+[data-nsbu-journal][data-nsbu-edition="fantasy"] .journal-sidebar .directory-item.active {
+  border-color: var(--nsbu-border);
+}
+
+[data-nsbu-journal][data-nsbu-edition="fantasy"] :is(.journal-page-header, .journal-page-content) :is(h1, h2, h3, h4, h5, h6),
+[data-nsbu-journal][data-nsbu-edition="fantasy"] .journal-header input.title {
+  color: var(--nsbu-journal-heading);
+  font-family: var(--nsbu-font-display);
+  border-color: var(--nsbu-border);
+}
+
+[data-nsbu-journal][data-nsbu-edition="fantasy"] .journal-page-content a {
+  color: var(--nsbu-journal-link);
+}
+
+[data-nsbu-journal][data-nsbu-edition="fantasy"] :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--nsbu-focus);
+  outline-offset: 1px;
+}
+
+[data-nsbu-journal][data-nsbu-edition="fantasy"] :is(.journal-entry-content, .journal-entry-page > .window-content) :is(a, button, input, select, textarea):focus-visible {
+  outline-color: var(--nsbu-journal-link);
+}
+
 /* Shared styling: existing 80s action movie background and controls. */
 /* 80s Action Movie Background - Enhanced Orange/Teal Design */
 .actor-sheet.nsbu-sheet {

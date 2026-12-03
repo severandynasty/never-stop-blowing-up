@@ -17,6 +17,29 @@ afterEach(() => {
 });
 
 describe("compendium sources", () => {
+  it("uses valid paint values for Modern ability artwork", () => {
+    for (const folder of ["abilities", "individual-group-abilities", "group-abilities"]) {
+      const directory = path.resolve("assets", "editions", "modern", folder);
+      for (const file of fs.readdirSync(directory).filter((name) => name.endsWith(".svg"))) {
+        expect(fs.readFileSync(path.join(directory, file), "utf8"), file)
+          .not.toMatch(/\b(?:fill|stroke)="undefined"/);
+      }
+    }
+  });
+
+  it("provides distinct Fantasy ability artwork without relying on labels", () => {
+    const artwork = [];
+    for (const folder of ["abilities", "individual-group-abilities"]) {
+      const directory = path.resolve("assets", "editions", "fantasy", folder);
+      for (const file of fs.readdirSync(directory).filter((name) => name.endsWith(".svg"))) {
+        artwork.push(fs.readFileSync(path.join(directory, file), "utf8")
+          .replace(/<text\b[^>]*>[\s\S]*?<\/text>/g, ""));
+      }
+    }
+    expect(artwork.length).toBeGreaterThan(0);
+    expect(new Set(artwork).size).toBe(artwork.length);
+  });
+
   it("builds distinct packs from each edition's CSVs and icons", () => {
     const write = vi.spyOn(fs, "writeFileSync").mockImplementation(() => {});
     const read = vi.spyOn(fs, "readFileSync");

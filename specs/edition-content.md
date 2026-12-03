@@ -100,12 +100,12 @@ Generated compendium packs are build artifacts and are not the source of truth.
 
 ## Edition Asset Organization
 
-Ability artwork is edition-specific; the dice icons are shared. The asset
-organization is:
+Ability artwork is edition-specific. Modern uses the shared dice icons, and
+Fantasy uses matching edition-specific dice artwork. The asset organization is:
 
 ```text
 assets/
-  dice/                                    Shared dice icons
+  dice/                                    Modern and fallback dice icons
   editions/
     modern/
       abilities/                           Modern ability icons
@@ -115,13 +115,13 @@ assets/
       abilities/                           Fantasy ability icons
       individual-group-abilities/          Fantasy group ability icons
       group-abilities/                     Fantasy suite artwork, if needed
+      dice/                                Fantasy dice icons
 ```
 
-Modern icons live in the Modern directories above. The builder uses the ability
-and individual group-ability directories for each edition; the suite artwork is
-separate from individual group-ability icons. Fantasy placeholder icons live in
-the Fantasy ability and individual group-ability directories. Fantasy suite
-artwork is optional.
+Modern and Fantasy icons live in their respective directories above. The
+builder uses the ability and individual group-ability directories for each
+edition; suite artwork is separate from individual group-ability icons.
+Fantasy suite artwork is optional.
 
 For generated ability entries, use the selected edition's ability icon.
 For generated group-ability entries, use its individual group-ability icon.

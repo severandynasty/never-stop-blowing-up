@@ -5,13 +5,16 @@ yarn-debug.log*
 yarn-error.log*
 package-lock.json
 
-# Foundry compendium locks
+# Foundry compendium locks and diagnostic logs
 packs/**/LOCK
 packs/**/*.lock
+packs/**/LOG
+packs/**/LOG.old
 
 # Development files
 *.tmp
 *.log
+# Numbered LevelDB logs may contain unflushed compendium data.
 !packs/**/*.log
 *.bak
 *.orig

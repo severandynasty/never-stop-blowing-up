@@ -1,8 +1,0 @@
-2026/12/03-00:15:28.891 8094 Recovering log #58
-2026/12/03-00:15:28.898 8094 Delete type=0 #58
-2026/12/03-00:15:28.898 8094 Delete type=3 #56
-2026/12/03-00:22:06.240 5f50 Level-0 table #63: started
-2026/12/03-00:22:06.240 5f50 Level-0 table #63: 0 bytes OK
-2026/12/03-00:22:06.243 5f50 Delete type=0 #61
-2026/12/03-00:22:06.247 5f50 Manual compaction at level-0 from '!journal!k3l5m7n9o1p3q5r7' @ 72057594037927935 : 1 .. '!journal.pages!k3l5m7n9o1p3q5r7.s9t1u3v5w7x9y1z3' @ 0 : 0; will stop at (end)
-2026/12/03-00:22:06.247 5f50 Manual compaction at level-1 from '!journal!k3l5m7n9o1p3q5r7' @ 72057594037927935 : 1 .. '!journal.pages!k3l5m7n9o1p3q5r7.s9t1u3v5w7x9y1z3' @ 0 : 0; will stop at (end)

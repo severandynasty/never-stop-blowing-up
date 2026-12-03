@@ -36,8 +36,8 @@ preserve:
   roll-card controls, and their existing visibility and enabled states.
 - Field names, data bindings, actor and item schemas, document updates, and
   gameplay calculations.
-- Existing dice images and the character sheet's overlapping dice indicator
-  for Track Restart / Reincarnation.
+- Existing die silhouettes, sizes, and the character sheet's overlapping dice
+  indicator for Track Restart / Reincarnation.
 
 Edition-specific terminology remains governed by the terminology specification;
 styling must not substitute or invent labels. The NPC sheet does not acquire
@@ -168,6 +168,9 @@ gradient with a flat reference color.
   recognizable edit, disabled, warning, and destructive states.
 - Dice and stats: retain the existing dice artwork, grid, and energetic
   highlights without obscuring die faces or values.
+- Ability and group-ability artwork: retain recognizable existing pictograms
+  and asset paths, with bright category colors on a consistent dark,
+  cyan-edged action-movie frame.
 
 ## Fantasy Edition
 
@@ -203,11 +206,16 @@ heroic and practical rather than decorative at the expense of readability.
   heavy ornamentation that competes with the content.
 - Buttons: use dark faces, light labels, and brass edges; use a clear focus
   indicator and distinguish hover, active, disabled, and destructive states.
-- Dice and stats: retain the shared images, controls, grid, and Reincarnation
-  overlay. Replace neon effects with restrained warm or arcane highlights
-  while keeping die faces and stat labels clear.
+- Dice and stats: use the bundled brass and arcane-blue Fantasy dice on both
+  actor sheets, including the Reincarnation overlay. Preserve the Modern
+  silhouettes, image dimensions, controls, and grid. If an artwork file fails
+  to load, log the failure and display the corresponding shared die instead.
+  Keep die faces and stat labels clear.
 - Trackers: use an arcane accent for Mana Tokens; keep injury severity and
   other status information understandable without relying on color alone.
+- Ability and group-ability artwork: use recognizable Fantasy pictograms,
+  parchment ink, brass framing, and arcane highlights. Keep icons readable at
+  their displayed sizes without depending on embedded labels.
 
 ## Surface Requirements
 
@@ -226,6 +234,20 @@ descriptions or effects, and metadata such as category, frequency, suite, and
 die requirement. Preserve their current content, dimensions, and behavior.
 Text and badges must remain legible on their actual backgrounds; do not rely
 on existing inline colors to contrast with a new surface.
+
+### Journals
+
+Scope journal styling to entries from the system's four rules-reference and
+system-guide packs and world imports retaining those compendium source
+references. Apply the world's selected edition to full journal sheets and
+standalone page sheets. Do not identify journals by title; world copies without
+source provenance and unrelated system or module journals retain Foundry's
+default presentation.
+
+Modern journals retain their existing Foundry presentation. Fantasy journals
+use a readable parchment surface, dark ink, brass details, and the Fantasy
+heading and body fonts. Preserve the journal's pages, Markdown-rendered
+content, editing, navigation, focus visibility, and permissions.
 
 ### Roll cards
 
@@ -304,10 +326,8 @@ If a decorative treatment reduces readability, contrast, discoverability, or acc
 
 ## Future Enhancements
 
-- Additional decorative flourishes or edition-specific dice artwork, subject
-  to readability and preservation of gameplay indicators.
-- Additional journal presentation, scoped so unrelated Foundry journals and
-  content remain unaffected.
+- Additional decorative flourishes, subject to readability and preservation
+  of gameplay indicators.
 - Further visual polish or expanded accessibility improvements, without
   introducing a runtime edition switch or changing gameplay.
 - Additional edition themes beyond Modern and Fantasy, provided they conform to the same edition architecture, terminology, content, and styling contracts.

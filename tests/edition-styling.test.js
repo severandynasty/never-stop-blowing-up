@@ -12,6 +12,26 @@ function selection(elements) {
       elements.forEach((element) => { delete element[name]; });
       return this;
     },
+    find(selector) {
+      expect(selector).toBe("img.dice-icon");
+      return selection(elements.flatMap((element) => element.diceImages ?? []));
+    },
+    each(callback) {
+      elements.forEach((element, index) => callback(index, element));
+      return this;
+    },
+  };
+}
+
+function diceImage(src) {
+  const attributes = { src, alt: "die" };
+  let onError;
+  return {
+    attributes,
+    getAttribute: (name) => attributes[name],
+    setAttribute: (name, value) => { attributes[name] = value; },
+    addEventListener: (event, callback) => { if (event === "error") onError = callback; },
+    fail: () => onError(),
   };
 }
 
@@ -64,6 +84,96 @@ describe("edition styling infrastructure", () => {
     }
     expect(hooks.has("renderActorSheet")).toBe(false);
     expect(hooks.has("renderItemSheet")).toBe(false);
+  });
+
+  it.each(["NSBUActorSheet", "NSBUNPCSheet"])("uses Fantasy dice on %s and falls back on load failure", async (sheetName) => {
+    const { hooks } = await initializeRuntime("fantasy");
+    const images = [4, 6, 8, 10, 12, 20, 4].map((sides) =>
+      diceImage(`systems/never-stop-blowing-up/assets/dice/d${sides}.png`));
+    const unrelated = diceImage("other-image.png");
+    hooks.get(`render${sheetName}`)[0]({}, selection([{ diceImages: [...images, unrelated] }]));
+
+    for (const [index, sides] of [4, 6, 8, 10, 12, 20, 4].entries()) {
+      expect(images[index].attributes).toEqual({
+        src: `systems/never-stop-blowing-up/assets/editions/fantasy/dice/d${sides}.png`,
+        alt: "die",
+      });
+    }
+    expect(unrelated.attributes.src).toBe("other-image.png");
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    images[0].fail();
+    expect(images[0].attributes.src).toBe("systems/never-stop-blowing-up/assets/dice/d4.png");
+    expect(warning).toHaveBeenCalledOnce();
+  });
+
+  it("keeps Modern dice and Fantasy dice dimensions unchanged", async () => {
+    const { hooks } = await initializeRuntime("modern");
+    const image = diceImage("systems/never-stop-blowing-up/assets/dice/d4.png");
+    hooks.get("renderNSBUActorSheet")[0]({}, selection([{ diceImages: [image] }]));
+    expect(image.attributes.src).toBe("systems/never-stop-blowing-up/assets/dice/d4.png");
+
+    for (const sides of [4, 6, 8, 10, 12, 20]) {
+      const original = readFileSync(new URL(`../assets/dice/d${sides}.png`, import.meta.url));
+      const fantasy = readFileSync(new URL(`../assets/editions/fantasy/dice/d${sides}.png`, import.meta.url));
+      expect(fantasy.subarray(0, 8)).toEqual(original.subarray(0, 8));
+      expect(fantasy.subarray(16, 24)).toEqual(original.subarray(16, 24));
+    }
+  });
+
+  it.each(["modern", "fantasy"])("marks only system journal entries and pages in %s", async (edition) => {
+    const { hooks, setting } = await initializeRuntime(edition);
+    const renderJournal = hooks.get("renderJournalSheet")[0];
+    const renderPage = hooks.get("renderJournalPageSheet")[0];
+    for (const pack of [
+      "rules-reference",
+      "system-guide",
+      "fantasy-rules-reference",
+      "fantasy-system-guide",
+    ]) {
+      const journal = {
+        documentName: "JournalEntry",
+        pack: `never-stop-blowing-up.${pack}`,
+        update: vi.fn(),
+      };
+      for (const [hook, document] of [
+        [renderJournal, journal],
+        [renderPage, { documentName: "JournalEntryPage", parent: journal }],
+      ]) {
+        const element = {};
+        const inner = {};
+        hook({ document, element: selection([element]) }, selection([inner]));
+        expect(element).toEqual({ "data-nsbu-journal": "", "data-nsbu-edition": edition });
+        expect(inner).toEqual({});
+      }
+      expect(journal.update).not.toHaveBeenCalled();
+    }
+
+    for (const journal of [
+      { documentName: "JournalEntry", _stats: { compendiumSource: "Compendium.never-stop-blowing-up.fantasy-system-guide.JournalEntry.abc" } },
+      { documentName: "JournalEntry", flags: { core: { sourceId: "Compendium.never-stop-blowing-up.rules-reference.abc" } } },
+    ]) {
+      const element = {};
+      renderPage({ document: { documentName: "JournalEntryPage", parent: journal }, element: selection([element]) });
+      expect(element["data-nsbu-edition"]).toBe(edition);
+    }
+
+    for (const document of [
+      { documentName: "JournalEntry", name: "Never Stop Blowing Up - Fantasy System Guide" },
+      { documentName: "JournalEntry", pack: "other-module.fantasy-system-guide" },
+      { documentName: "JournalEntry", _stats: { compendiumSource: "Compendium.other-system.fantasy-system-guide.JournalEntry.abc" } },
+      { documentName: "JournalEntry", pack: "never-stop-blowing-up.fantasy-system-guide-extra" },
+      { documentName: "Item", pack: "never-stop-blowing-up.fantasy-system-guide" },
+      { documentName: "JournalEntryPage", parent: null },
+    ]) {
+      const element = {};
+      renderJournal({ document, element: selection([element]) });
+      expect(element).toEqual({});
+    }
+
+    setting.edition = "";
+    const unselected = {};
+    renderJournal({ document: { documentName: "JournalEntry", pack: "never-stop-blowing-up.system-guide" }, element: selection([unselected]) });
+    expect(unselected).toEqual({ "data-nsbu-journal": "" });
   });
 
   it.each(["modern", "fantasy"])("marks rendered roll cards in %s without changing chat content", async (edition) => {
