@@ -9,20 +9,30 @@ const editions = {
     modern: {
         abilities: 'abilities.db',
         groupAbilities: 'group-abilities',
+        guides: 'modern-guides',
         journals: {
             gameRules: {
                 source: 'game_rules.md',
-                output: 'rules-reference.db',
-                name: 'Never Stop Blowing Up - Modern Game Rules',
+                id: 'k3l5m7n9o1p3q5r7',
+                name: 'Game Rules',
                 pageName: 'Game Rules',
+                pageIds: { 'Game Rules': 's9t1u3v5w7x9y1z3' },
                 icon: 'icons/svg/book.svg'
             },
             systemGuide: {
                 source: 'system_guide.md',
-                output: 'system-guide.db',
-                name: 'Never Stop Blowing Up - Modern System Guide',
+                id: 'a8f3d9e2b4c6h1k5',
+                name: 'System Guide',
                 pageName: 'System Overview',
                 splitSections: true,
+                pageIds: {
+                    'System Overview': 'm7n9p2q4r6s8t0u1',
+                    'Character Creation & Management': 'v3w5x7y9z1a3b5c7',
+                    'Interactive Dice Roller': 'd9e1f3g5h7i9j1k3',
+                    'Abilities & Items': 'l5m7n9o1p3q5r7s9',
+                    'GM Tools & Features': 't1u3v5w7x9y1z3a5',
+                    'Tips & Best Practices': 'b7c9d1e3f5g7h9i1'
+                },
                 icon: 'icons/svg/d20-black.svg'
             }
         }
@@ -30,20 +40,31 @@ const editions = {
     fantasy: {
         abilities: 'fantasy-abilities.db',
         groupAbilities: 'fantasy-group-abilities',
+        guides: 'fantasy-guides',
         journals: {
             gameRules: {
                 source: 'game_rules.md',
-                output: 'fantasy-rules-reference.db',
-                name: 'Never Stop Blowing Up - Fantasy Game Rules',
+                id: 'd86ddb52a5574194',
+                name: 'Game Rules',
                 pageName: 'Game Rules',
+                pageIds: { 'Game Rules': 'f0660beabf5a4d40' },
                 icon: 'icons/svg/book.svg'
             },
             systemGuide: {
                 source: 'system_guide.md',
-                output: 'fantasy-system-guide.db',
-                name: 'Never Stop Blowing Up - Fantasy System Guide',
+                id: '33364a90bc544c15',
+                name: 'System Guide',
                 pageName: 'System Overview',
                 splitSections: true,
+                pageIds: {
+                    'System Overview': '8530fa75c4954f0c',
+                    'Character Creation and Management': '77d1df1600214ee5',
+                    'Interactive Dice Roller': 'e6e27b7997ff4cf9',
+                    'Abilities and Items': 'faeeabac0cea400b',
+                    'GM Tools and Features': '5b2f7faeafc341bb',
+                    'Campaign Management': 'f068b00daaa74692',
+                    'Tips and Best Practices': '45613a71695943b4'
+                },
                 icon: 'icons/svg/d20-black.svg'
             }
         }
@@ -387,55 +408,71 @@ function markdownToJournalPages(markdown, defaultPageName, splitSections = false
     }));
 }
 
-function buildJournalCompendium(edition = 'modern', journalType) {
+function createJournalDocuments(edition = 'modern') {
     const config = getEdition(edition);
-    const journalConfig = config.journals[journalType];
-    if (!journalConfig) {
-        throw new Error(`Unknown journal type for ${edition}: ${journalType}`);
+    return Object.entries(config.journals).map(([journalType, journalConfig], journalIndex) => {
+        const sourcePath = path.join(__dirname, '../game_data/editions', edition, journalConfig.source);
+        const markdown = fs.readFileSync(sourcePath, 'utf8');
+        const ids = new Set();
+        const pages = markdownToJournalPages(markdown, journalConfig.pageName, journalConfig.splitSections)
+            .map((page, index) => {
+                const id = Object.prototype.hasOwnProperty.call(journalConfig.pageIds, page.name)
+                    ? journalConfig.pageIds[page.name]
+                    : createHash('sha256').update(`${edition}:${journalType}:${page.name}`).digest('hex').slice(0, 16);
+                if (ids.has(id)) throw new Error(`Duplicate journal page ID or name: ${page.name}`);
+                ids.add(id);
+                return {
+                    _id: id,
+                    name: page.name,
+                    type: 'text',
+                    title: { show: true, level: 1 },
+                    text: { format: 1, content: page.content },
+                    image: {},
+                    video: {},
+                    src: null,
+                    sort: index * 100000,
+                    ownership: { default: -1 },
+                    flags: {}
+                };
+            });
+
+        return {
+            _id: journalConfig.id,
+            name: journalConfig.name,
+            img: journalConfig.icon,
+            pages,
+            folder: null,
+            sort: journalIndex * 100000,
+            ownership: { default: -1 },
+            flags: {}
+        };
+    });
+}
+
+async function buildJournalCompendium(edition = 'modern', outputDirectory = path.join(__dirname, '../packs')) {
+    const config = getEdition(edition);
+    const journals = createJournalDocuments(edition);
+    const sourceDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'nsbu-guides-pack-'));
+    try {
+        for (const journal of journals) {
+            const pages = journal.pages.map(page => ({
+                ...page,
+                _key: `!journal.pages!${journal._id}.${page._id}`
+            }));
+            fs.writeFileSync(path.join(sourceDirectory, `${journal._id}.json`),
+                JSON.stringify({ ...journal, pages, _key: `!journal!${journal._id}` }));
+        }
+        const { compilePack } = await import('@foundryvtt/foundryvtt-cli');
+        await compilePack(sourceDirectory, path.join(outputDirectory, config.guides));
+    } finally {
+        fs.rmSync(sourceDirectory, { recursive: true, force: true });
     }
-
-    const sourcePath = path.join(__dirname, '../game_data/editions', edition, journalConfig.source);
-    const markdown = fs.readFileSync(sourcePath, 'utf8');
-    const pages = markdownToJournalPages(
-        markdown,
-        journalConfig.pageName,
-        journalConfig.splitSections
-    ).map((page, index) => ({
-        _id: uuidv4().replace(/-/g, '').substring(0, 16),
-        name: page.name,
-        type: 'text',
-        title: { show: true, level: 1 },
-        text: { format: 1, content: page.content },
-        image: {},
-        video: {},
-        src: null,
-        sort: index * 100000,
-        ownership: { default: -1 },
-        flags: {}
-    }));
-
-    const journalEntry = {
-        _id: uuidv4().replace(/-/g, '').substring(0, 16),
-        name: journalConfig.name,
-        type: 'JournalEntry',
-        img: journalConfig.icon,
-        system: {},
-        effects: [],
-        pages,
-        folder: null,
-        sort: 0,
-        ownership: { default: -1 },
-        flags: {}
-    };
-
-    const outputPath = path.join(__dirname, '../packs', journalConfig.output);
-    fs.writeFileSync(outputPath, JSON.stringify(journalEntry));
-    console.log(`✅ Created ${pages.length} pages in ${journalConfig.output}`);
-    return pages.length;
+    console.log(`✅ Created ${journals.length} journals in ${config.guides}`);
+    return journals.length;
 }
 
 // Main execution
-async function main({ groupsOnly = false, outputDirectory } = {}) {
+async function main({ groupsOnly = false, guidesOnly = false, outputDirectory } = {}) {
     console.log('🎬 Building NSBU Compendiums with Icons...\n');
     
     try {
@@ -446,18 +483,20 @@ async function main({ groupsOnly = false, outputDirectory } = {}) {
                 await buildGroupAbilitiesCompendium(edition, outputDirectory);
                 continue;
             }
+            if (guidesOnly) {
+                await buildJournalCompendium(edition, outputDirectory);
+                continue;
+            }
             const abilitiesCount = buildAbilitiesCompendium(edition);
             const groupAbilitiesCount = await buildGroupAbilitiesCompendium(edition, outputDirectory);
             itemTotal += abilitiesCount + groupAbilitiesCount;
-            const rulesPageCount = buildJournalCompendium(edition, 'gameRules');
-            const guidePageCount = buildJournalCompendium(edition, 'systemGuide');
-            journalPackCount += 2;
+            await buildJournalCompendium(edition, outputDirectory);
+            journalPackCount += 1;
             console.log(`📋 ${edition}: ${abilitiesCount} abilities, ${groupAbilitiesCount} group abilities`);
-            console.log(`📖 ${edition}: ${rulesPageCount} rules page(s), ${guidePageCount} guide page(s)`);
         }
         
-        if (groupsOnly) {
-            console.log('\n🎯 Group compendium build complete!');
+        if (groupsOnly || guidesOnly) {
+            console.log(`\n🎯 ${groupsOnly ? 'Group' : 'Guides'} compendium build complete!`);
             return;
         }
         console.log('\n🎯 Compendium Build Complete!');
@@ -477,13 +516,14 @@ async function main({ groupsOnly = false, outputDirectory } = {}) {
 if (require.main === module) {
     const args = process.argv.slice(2);
     const groupsOnly = args[0] === '--groups-only';
-    const valid = args.length === 0 || (groupsOnly && (args.length === 1
+    const guidesOnly = args[0] === '--guides-only';
+    const valid = args.length === 0 || ((groupsOnly || guidesOnly) && (args.length === 1
         || (args.length === 3 && args[1] === '--output-dir' && !args[2].startsWith('--'))));
     if (!valid) {
-        console.error('Usage: node scripts/build-compendiums.js [--groups-only [--output-dir DIRECTORY]]');
+        console.error('Usage: node scripts/build-compendiums.js [--groups-only|--guides-only [--output-dir DIRECTORY]]');
         process.exitCode = 1;
     } else {
-        main({ groupsOnly, outputDirectory: args.length === 3 ? path.resolve(args[2]) : undefined });
+        main({ groupsOnly, guidesOnly, outputDirectory: args.length === 3 ? path.resolve(args[2]) : undefined });
     }
 }
 
@@ -491,6 +531,7 @@ module.exports = {
     buildAbilitiesCompendium,
     buildGroupAbilitiesCompendium,
     createGroupAbilityDocuments,
+    createJournalDocuments,
     buildJournalCompendium,
     markdownToJournalPages,
     main

@@ -11,7 +11,7 @@ Never Stop Blowing Up is a custom Foundry Virtual Tabletop game system. It provi
 - Interactive exploding-dice rolls in Foundry chat
 - Turbo Token and injury tracking
 - Character, NPC, and item data templates
-- Player, rules, and system-guide compendiums
+- Player, group-ability, and Guides compendiums
 - A Node.js compendium build script
 - Static SVG and PNG assets
 
@@ -40,10 +40,8 @@ packs/
   group-abilities/              Modern group-ability LevelDB compendium
   fantasy-abilities.db          Fantasy individual-ability compendium
   fantasy-group-abilities/      Fantasy group-ability LevelDB compendium
-  rules-reference.db            Modern rules JournalEntry pack
-  system-guide.db               Modern guide JournalEntry pack
-  fantasy-rules-reference.db    Fantasy rules JournalEntry pack
-  fantasy-system-guide.db       Fantasy guide JournalEntry pack
+  modern-guides/                Modern Guides JournalEntry pack
+  fantasy-guides/               Fantasy Guides JournalEntry pack
 scripts/
   nsbu.js                       Main Foundry runtime module
   build-compendiums.js          CSV-to-compendium build script
@@ -276,15 +274,17 @@ The build script is exposed through:
 ```powershell
 npm run build-compendiums
 npm run build-group-compendiums
+npm run build-guides
 npm run build
 npm run rebuild
 ```
 
-Individual ability entries and journal/page documents receive new UUID-based
-`_id` values on each build. Group-ability IDs are preserved by their mappings.
+Individual ability entries receive new UUID-based `_id` values on each build.
+Group-ability IDs are preserved by their mappings. Guides retain established
+journal and page IDs, with stable IDs derived from new page names.
 The builder creates the Modern and Fantasy item packs and generates each
-edition's rules and system-guide JournalEntry packs from its Markdown sources.
-All eight packs are declared in the system manifest.
+edition's Guides pack from its Markdown sources.
+All six packs are declared in the system manifest.
 
 Edition-specific CSV/Markdown sources and generated pack files are committed.
 Future work should treat generated packs consistently and validate
@@ -300,19 +300,17 @@ The manifest declares:
 | group-abilities | Item | `packs/group-abilities` | Modern team/group abilities |
 | fantasy-abilities | Item | `packs/fantasy-abilities.db` | Fantasy individual abilities |
 | fantasy-group-abilities | Item | `packs/fantasy-group-abilities` | Fantasy group abilities |
-| rules-reference | JournalEntry | `packs/rules-reference.db` | Modern core rules |
-| system-guide | JournalEntry | `packs/system-guide.db` | Modern Foundry usage guide |
-| fantasy-rules-reference | JournalEntry | `packs/fantasy-rules-reference.db` | Fantasy core rules |
-| fantasy-system-guide | JournalEntry | `packs/fantasy-system-guide.db` | Fantasy Foundry usage guide |
+| modern-guides | JournalEntry | `packs/modern-guides` | Modern rules and Foundry usage |
+| fantasy-guides | JournalEntry | `packs/fantasy-guides` | Fantasy rules and Foundry usage |
 
 The builder points each edition's ability and group-ability entries to SVG artwork under
 `assets/editions/<edition>/abilities/` and `assets/editions/<edition>/individual-group-abilities/`.
 The rebuilt item packs use the new paths; existing actor-embedded items may
 still reference the former paths, which no longer resolve.
 
-Journal compendiums are generated from edition-specific Markdown. The rules
-document is emitted as one JournalEntry page; system-guide sections are
-emitted as separate JournalEntry pages.
+Each Guides pack contains Game Rules and System Guide journals generated from
+edition-specific Markdown. The rules document is emitted as one page;
+system-guide sections are emitted as separate pages.
 
 ## Styling
 

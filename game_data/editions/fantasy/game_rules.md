@@ -287,5 +287,5 @@ The system currently registers these Fantasy item packs:
 - **Fantasy Player Abilities**
 - **Fantasy Group Abilities**
 
-The **Fantasy Game Rules** and **Fantasy System Guide** journal packs are
+The **Fantasy Guides** pack contains the Game Rules and System Guide journals,
 generated from these edition-specific Markdown sources.

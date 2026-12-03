@@ -10,6 +10,8 @@ const diceArtwork = new Map([4, 6, 8, 10, 12, 20].map((sides) => [
 ]));
 
 const journalPacks = [
+  "never-stop-blowing-up.modern-guides",
+  "never-stop-blowing-up.fantasy-guides",
   "never-stop-blowing-up.rules-reference",
   "never-stop-blowing-up.system-guide",
   "never-stop-blowing-up.fantasy-rules-reference",

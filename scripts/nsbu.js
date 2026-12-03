@@ -2554,7 +2554,7 @@ Hooks.once('setup', async function() {
   console.log("Compendium Packs Available:");
   
   // Check each compendium pack
-  const packNames = ['abilities', 'group-abilities', 'rules-reference'];
+  const packNames = ['abilities', 'group-abilities', 'modern-guides'];
   
   packNames.forEach(packName => {
     const fullPackName = `never-stop-blowing-up.${packName}`;
@@ -2575,18 +2575,18 @@ Hooks.once('setup', async function() {
             console.log(`    • ${doc.name} (${doc.system?.type || 'unknown type'})`);
           });
         });
-      } else if (packName === 'rules-reference') {
-        console.log("  - Rules reference compendium found! Attempting to load...");
+      } else if (packName === 'modern-guides') {
+        console.log("  - Guides compendium found! Attempting to load...");
         pack.getDocuments().then(async docs => {
-          console.log(`  - Contains ${docs.length} rules reference entries`);
-          console.log("  - Rules reference compendium loaded successfully");
+          console.log(`  - Contains ${docs.length} guides`);
+          console.log("  - Guides compendium loaded successfully");
           
           // Permissions are now pre-configured in the compendium database files
           for (const doc of docs) {
             console.log(`    • ${doc.name} (${doc.system?.type})`);
           }
         }).catch(err => {
-          console.error("  - Error loading rules reference:", err);
+          console.error("  - Error loading guides:", err);
         });
       }
     } else {
@@ -2622,13 +2622,13 @@ Hooks.once('setup', async function() {
   const systemConfig = game.system;
   console.log(`  - System pack: abilities (${systemConfig?.packs?.get ? 'Available' : 'Not available'})`);
   console.log(`  - System pack: group-abilities (${systemConfig?.packs?.get ? 'Available' : 'Not available'})`);
-  console.log(`  - System pack: rules-reference (${systemConfig?.packs?.get ? 'Available' : 'Not available'})`);
+  console.log(`  - System pack: modern-guides (${systemConfig?.packs?.get ? 'Available' : 'Not available'})`);
   
   if (systemConfig?.packs) {
     systemConfig.packs.forEach((packConfig, packId) => {
       console.log(`  - System pack: ${packId} (${packConfig.label}) - Type: ${packConfig.type}`);
-      if (packId === 'rules-reference') {
-        console.log(`    → Rules reference pack is defined in system.json`);
+      if (packId === 'modern-guides') {
+        console.log(`    → Guides pack is defined in system.json`);
       }
     });
   } else {

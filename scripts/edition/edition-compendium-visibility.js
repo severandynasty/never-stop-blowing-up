@@ -6,14 +6,12 @@ const EDITION_PACKS = Object.freeze({
   modern: Object.freeze([
     "abilities",
     "group-abilities",
-    "rules-reference",
-    "system-guide",
+    "modern-guides",
   ]),
   fantasy: Object.freeze([
     "fantasy-abilities",
     "fantasy-group-abilities",
-    "fantasy-rules-reference",
-    "fantasy-system-guide",
+    "fantasy-guides",
   ]),
 });
 

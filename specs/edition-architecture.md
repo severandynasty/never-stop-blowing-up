@@ -97,16 +97,16 @@ world edition is authoritative.
 ### Edition-specific compendia
 
 One Foundry system installation may serve worlds with different editions.
-The system manifest statically declares all eight edition-specific packs, but
+The system manifest statically declares all six edition-specific packs, but
 the selected world edition determines which packs are available through normal
 Foundry and system interfaces.
 
-After selection, expose only the matching edition's four packs:
+After selection, expose only the matching edition's three packs:
 
 | Edition | Ability packs | Journal packs |
 | --- | --- | --- |
-| Modern | `abilities`, `group-abilities` | `rules-reference`, `system-guide` |
-| Fantasy | `fantasy-abilities`, `fantasy-group-abilities` | `fantasy-rules-reference`, `fantasy-system-guide` |
+| Modern | `abilities`, `group-abilities` | `modern-guides` |
+| Fantasy | `fantasy-abilities`, `fantasy-group-abilities` | `fantasy-guides` |
 
 Unselected packs must not appear in the Compendium Directory or in any
 system-provided browse, search, open, drag, or import workflow. All

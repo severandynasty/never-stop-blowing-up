@@ -185,5 +185,4 @@ New ‘group suites’ of abilities are unlocked for purchase once all players r
 
 - **Modern Player Abilities:** Individual character abilities
 - **Modern Group Abilities:** Team-based powers
-- **Modern Game Rules:** Rules reference journal
-- **Modern System Guide:** Foundry usage guide
+- **Modern Guides:** Game Rules and System Guide journals

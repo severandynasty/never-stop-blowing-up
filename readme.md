@@ -69,15 +69,13 @@ Features include:
 
 - 35 individual abilities
 - 27 group abilities
-- Modern Rules Reference
-- Modern System Guide
+- Modern Guides (Game Rules and System Guide)
 
 #### Fantasy Edition
 
 - 37 individual abilities
 - 27 group abilities
-- Fantasy Rules Reference
-- Fantasy System Guide
+- Fantasy Guides (Game Rules and System Guide)
 
 Group abilities are organized by suite and include edition-specific artwork and presentation.
 

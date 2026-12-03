@@ -268,16 +268,15 @@ Provide a distinct banner concept for each of these packs:
 
 - Modern Player Abilities
 - Modern Group Abilities
-- Modern Game Rules
-- Modern System Guide
+- Modern Guides
 - Fantasy Player Abilities
 - Fantasy Group Abilities
-- Fantasy Game Rules
-- Fantasy System Guide
+- Fantasy Guides
 
 Use the pack's subject to guide the imagery: individual abilities, group
-cooperation, rules reference, or system guidance. A family resemblance should
-unify the four banners within each edition without making them identical.
+cooperation, or combined rules reference and system guidance. A family resemblance
+should unify the three banners within each edition without making them identical.
+The existing System Guide artwork serves as each Guides pack's banner.
 
 ### Hierarchy and composition
 

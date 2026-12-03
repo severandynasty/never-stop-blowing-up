@@ -16,8 +16,8 @@ The Fantasy labels are:
 - Track Restart → Reincarnation
 
 These are presentation names for shared stats, resources, and mechanics.
-They do not change actor fields or the rules. See the **Fantasy Game Rules**
-journal pack for the Fantasy ability and group-ability reference.
+They do not change actor fields or the rules. See the **Game Rules**
+journal in **Fantasy Guides** for the Fantasy ability and group-ability reference.
 
 ### Edition Selection
 
@@ -187,8 +187,8 @@ The system manifest currently registers:
 - **Fantasy Player Abilities:** Individual character abilities.
 - **Fantasy Group Abilities:** Team-based abilities.
 
-The system also registers the **Fantasy Game Rules** and **Fantasy System
-Guide** journal packs.
+The system also registers **Fantasy Guides**, containing the Game Rules and
+System Guide journals.
 
 ### Adding Abilities
 

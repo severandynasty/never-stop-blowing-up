@@ -10,6 +10,7 @@ const {
   buildGroupAbilitiesCompendium,
   buildJournalCompendium,
   createGroupAbilityDocuments,
+  createJournalDocuments,
   markdownToJournalPages,
 } = require("../scripts/build-compendiums.js");
 
@@ -47,12 +48,10 @@ describe("compendium sources", () => {
 
     buildAbilitiesCompendium("modern");
     const modernGroups = createGroupAbilityDocuments("modern").items;
-    buildJournalCompendium("modern", "gameRules");
-    buildJournalCompendium("modern", "systemGuide");
+    const modernJournals = createJournalDocuments("modern");
     buildAbilitiesCompendium("fantasy");
     const fantasyGroups = createGroupAbilityDocuments("fantasy").items;
-    buildJournalCompendium("fantasy", "gameRules");
-    buildJournalCompendium("fantasy", "systemGuide");
+    const fantasyJournals = createJournalDocuments("fantasy");
 
     expect(read.mock.calls.map(([file]) => file)).toEqual([
       path.resolve("game_data", "editions", "modern", "abilities.csv"),
@@ -70,11 +69,7 @@ describe("compendium sources", () => {
     ]);
     expect(write.mock.calls.map(([file]) => file)).toEqual([
       path.resolve("packs", "abilities.db"),
-      path.resolve("packs", "rules-reference.db"),
-      path.resolve("packs", "system-guide.db"),
       path.resolve("packs", "fantasy-abilities.db"),
-      path.resolve("packs", "fantasy-rules-reference.db"),
-      path.resolve("packs", "fantasy-system-guide.db"),
     ]);
 
     const itemPacks = new Map(write.mock.calls
@@ -93,27 +88,19 @@ describe("compendium sources", () => {
       .toBe("-1 to DCs for a Stat of your choice.");
     expect(fantasyGroups.find((item) => item.name === "The Fellowship: Tokens").system.description)
       .toBe("Spend Mana Tokens for other people at a 1:1 exchange rate.");
-    const journalEntries = new Map(write.mock.calls
-      .filter(([file]) => /rules-reference|system-guide/.test(path.basename(file)))
-      .map(([file, content]) => [
-        path.basename(file),
-        JSON.parse(content),
-      ]));
-    expect(journalEntries.get("rules-reference.db")).toMatchObject({
-      type: "JournalEntry",
-      name: "Never Stop Blowing Up - Modern Game Rules",
-    });
-    const modernRules = journalEntries.get("rules-reference.db").pages[0].text.content;
+    expect(modernJournals.map((journal) => journal.name)).toEqual(["Game Rules", "System Guide"]);
+    expect(fantasyJournals.map((journal) => journal.name)).toEqual(["Game Rules", "System Guide"]);
+    const modernRules = modernJournals[0].pages[0].text.content;
     expect(modernRules).toContain("The Continentals (d8)");
     expect(modernRules).toContain("Tactical Command (d12)");
     expect(modernRules).not.toContain("The Continentals (d12)");
     expect(modernRules).not.toContain("Tactical Command (d8)");
-    expect(journalEntries.get("system-guide.db").pages.length).toBeGreaterThan(1);
-    expect(journalEntries.get("fantasy-rules-reference.db").pages[0].text.content)
+    expect(modernJournals[1].pages.length).toBeGreaterThan(1);
+    expect(fantasyJournals[0].pages[0].text.content)
       .toContain("Allure");
-    expect(journalEntries.get("fantasy-system-guide.db").pages[0].text.content)
+    expect(fantasyJournals[1].pages[0].text.content)
       .toContain("Mana Tokens");
-    for (const journal of journalEntries.values()) {
+    for (const journal of [...modernJournals, ...fantasyJournals]) {
       expect(journal.pages.length).toBeGreaterThan(0);
       expect(journal.pages.every((page) => page.type === "text" && page.text.format === 1)).toBe(true);
     }
@@ -138,8 +125,8 @@ describe("compendium sources", () => {
     const write = vi.spyOn(fs, "writeFileSync").mockImplementation(() => {});
     buildAbilitiesCompendium("modern");
     buildAbilitiesCompendium("fantasy");
-    buildJournalCompendium("modern", "gameRules");
-    buildJournalCompendium("fantasy", "gameRules");
+    const modernRules = createJournalDocuments("modern")[0].pages[0].text.content;
+    const fantasyRules = createJournalDocuments("fantasy")[0].pages[0].text.content;
     const output = new Map(write.mock.calls.map(([file, content]) => [path.basename(file), content]));
     const modern = output.get("abilities.db").split("\n").map(JSON.parse);
     const fantasy = output.get("fantasy-abilities.db").split("\n").map(JSON.parse);
@@ -172,11 +159,10 @@ describe("compendium sources", () => {
     expect(effect(fantasyGroups, "Bardic College: Cutting Words"))
       .toBe(effect(modernGroups, "The Continentals: Melee"));
 
-    for (const [file, terms] of [
-      ["rules-reference.db", ["Neck Snapper", "second explosion", "same player in the same scene"]],
-      ["fantasy-rules-reference.db", ["Replaces Apprentice", "Replaces Journeyman", "second explosion", "same player", "same scene"]],
+    for (const [content, terms] of [
+      [modernRules, ["Neck Snapper", "second explosion", "same player in the same scene"]],
+      [fantasyRules, ["Replaces Apprentice", "Replaces Journeyman", "second explosion", "same player", "same scene"]],
     ]) {
-      const content = JSON.parse(output.get(file)).pages[0].text.content;
       for (const term of terms) expect(content).toContain(term);
       expect(content).not.toContain("Unresolved Content Decisions");
       expect(content).not.toContain("PDF");
@@ -199,8 +185,7 @@ describe("compendium sources", () => {
     }
     expect(readItems("abilities.db").find((item) => item.name === "Neck Snapper").img)
       .toContain("/modern/abilities/neck-snapper.svg");
-    const fantasyRules = JSON.parse(fs.readFileSync(path.resolve("packs", "fantasy-rules-reference.db"), "utf8"))
-      .pages[0].text.content;
+    const fantasyRules = createJournalDocuments("fantasy")[0].pages[0].text.content;
     expect(fantasyRules).not.toContain("Unresolved Content Decisions");
     expect(fantasyRules).toContain("after any spending needed for the second explosion");
   });
@@ -217,16 +202,14 @@ describe("compendium sources", () => {
         ["group-abilities", "Modern Group Abilities", "group-abilities"],
         ["fantasy-abilities", "Fantasy Player Abilities", "fantasy-abilities.db"],
         ["fantasy-group-abilities", "Fantasy Group Abilities", "fantasy-group-abilities"],
-        ["rules-reference", "Modern Game Rules", "rules-reference.db"],
-        ["system-guide", "Modern System Guide", "system-guide.db"],
-        ["fantasy-rules-reference", "Fantasy Game Rules", "fantasy-rules-reference.db"],
-        ["fantasy-system-guide", "Fantasy System Guide", "fantasy-system-guide.db"],
+        ["modern-guides", "Modern Guides", "modern-guides"],
+        ["fantasy-guides", "Fantasy Guides", "fantasy-guides"],
       ]) {
         const pack = packs.find((entry) => entry.name === name);
         expect(pack).toMatchObject({
           label,
           path: `packs/${file}`,
-          type: name.includes("rules") || name.includes("guide") ? "JournalEntry" : "Item",
+          type: name.includes("guides") ? "JournalEntry" : "Item",
           system: manifest.id,
         });
         expect(fs.existsSync(path.join("packs", file))).toBe(true);
@@ -353,6 +336,38 @@ describe("compendium sources", () => {
     }
   });
 
+  it("round-trips both Guides packs with ordered, stable journals and pages", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "nsbu-guides-test-"));
+    try {
+      const { extractPack } = await import("@foundryvtt/foundryvtt-cli");
+      for (const [edition, pack, ids, pageIds] of [
+        ["modern", "modern-guides", ["k3l5m7n9o1p3q5r7", "a8f3d9e2b4c6h1k5"], [
+          ["s9t1u3v5w7x9y1z3"],
+          ["m7n9p2q4r6s8t0u1", "v3w5x7y9z1a3b5c7", "d9e1f3g5h7i9j1k3", "l5m7n9o1p3q5r7s9", "t1u3v5w7x9y1z3a5", "b7c9d1e3f5g7h9i1"],
+        ]],
+        ["fantasy", "fantasy-guides", ["d86ddb52a5574194", "33364a90bc544c15"], [
+          ["f0660beabf5a4d40"],
+          ["8530fa75c4954f0c", "77d1df1600214ee5", "e6e27b7997ff4cf9", "faeeabac0cea400b", "5b2f7faeafc341bb", "f068b00daaa74692", "45613a71695943b4"],
+        ]],
+      ]) {
+        const expected = createJournalDocuments(edition);
+        expect(createJournalDocuments(edition)).toEqual(expected);
+        expect(expected.map((journal) => journal._id)).toEqual(ids);
+        expect(expected.map((journal) => journal.pages.map((page) => page._id))).toEqual(pageIds);
+        await buildJournalCompendium(edition, root);
+        const extracted = path.join(root, `${edition}-source`);
+        await extractPack(path.join(root, pack), extracted);
+        const docs = fs.readdirSync(extracted).map((file) => JSON.parse(fs.readFileSync(path.join(extracted, file), "utf8")));
+        expect(docs).toHaveLength(2);
+        for (const journal of expected) {
+          expect(docs.find((candidate) => candidate._id === journal._id)).toMatchObject(journal);
+        }
+      }
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("renders Markdown headings, formatting, lists, and guide sections as journal pages", () => {
     const pages = markdownToJournalPages(
       "# Example Guide\n\n## First Section\n\n**Bold** text.\n\n- One\n- Two\n\n## Second Section\n\nA paragraph.",
@@ -366,11 +381,8 @@ describe("compendium sources", () => {
     expect(pages[1].content).toContain("<p>A paragraph.</p>");
   });
 
-  it("rejects unknown journal types before writing", () => {
-    const write = vi.spyOn(fs, "writeFileSync").mockImplementation(() => {});
-
-    expect(() => buildJournalCompendium("fantasy", "unknown")).toThrow("Unknown journal type");
-    expect(write).not.toHaveBeenCalled();
+  it("rejects unknown journal editions", () => {
+    expect(() => createJournalDocuments("unknown")).toThrow("Unknown edition");
   });
 
   it("reports missing and colliding icon paths without writing a pack", () => {

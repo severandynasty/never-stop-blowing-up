@@ -15,7 +15,7 @@ This system guide explains how to use the Foundry VTT implementation, including:
 - Portrait management
 - Compendium usage
 
-***Note:** For the core game rules, mechanics, and lore, see the **Modern Game Rules** compendium.*
+***Note:** For the core game rules, mechanics, and lore, see the **Game Rules** journal in **Modern Guides**.*
 
 ### Quick Start
 
@@ -176,8 +176,7 @@ The system includes several compendiums with pre-built content:
 
 - **Modern Player Abilities:** Individual character abilities
 - **Modern Group Abilities:** Team-based coordination abilities
-- **Modern Game Rules:** Core game rules and mechanics
-- **Modern System Guide:** This guide for using Foundry VTT features
+- **Modern Guides:** Game Rules and this guide for using Foundry VTT features
 
 ### Adding Abilities to Characters
 

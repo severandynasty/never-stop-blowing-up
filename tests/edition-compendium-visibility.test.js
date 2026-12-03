@@ -32,18 +32,16 @@ afterEach(() => {
 });
 
 describe("edition compendium availability", () => {
-  it("maps each edition to its four static packs", () => {
+  it("maps each edition to its three static packs", () => {
     expect(getEditionPackNames("modern")).toEqual([
       "abilities",
       "group-abilities",
-      "rules-reference",
-      "system-guide",
+      "modern-guides",
     ]);
     expect(getEditionPackNames("fantasy")).toEqual([
       "fantasy-abilities",
       "fantasy-group-abilities",
-      "fantasy-rules-reference",
-      "fantasy-system-guide",
+      "fantasy-guides",
     ]);
     expect(getEditionPackNames("unknown")).toEqual([]);
 
@@ -68,8 +66,8 @@ describe("edition compendium availability", () => {
       .filter((entry) => entry.remove.mock.calls.length > 0)
       .map((entry) => entry.dataset.pack.split(".").pop());
 
-    expect(hiddenCount).toBe(4);
-    expect(hiddenNames).toHaveLength(4);
+    expect(hiddenCount).toBe(3);
+    expect(hiddenNames).toHaveLength(3);
     expect(hiddenNames.every((name) => !selected.has(name))).toBe(true);
     expect(entries.find((entry) => entry.dataset.pack === "another-system.abilities").remove)
       .not.toHaveBeenCalled();

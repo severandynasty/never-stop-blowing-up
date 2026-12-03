@@ -47,34 +47,18 @@
       "system": "never-stop-blowing-up"
     },
     {
-      "name": "fantasy-rules-reference",
-      "label": "Fantasy Game Rules",
-      "banner": "systems/never-stop-blowing-up/assets/editions/fantasy/compendium-banners/game-rules.png",
-      "path": "packs/fantasy-rules-reference.db",
-      "type": "JournalEntry",
-      "system": "never-stop-blowing-up"
-    },
-    {
-      "name": "fantasy-system-guide",
-      "label": "Fantasy System Guide",
+      "name": "fantasy-guides",
+      "label": "Fantasy Guides",
       "banner": "systems/never-stop-blowing-up/assets/editions/fantasy/compendium-banners/system-guide.png",
-      "path": "packs/fantasy-system-guide.db",
+      "path": "packs/fantasy-guides",
       "type": "JournalEntry",
       "system": "never-stop-blowing-up"
     },
     {
-      "name": "rules-reference",
-      "label": "Modern Game Rules",
-      "banner": "systems/never-stop-blowing-up/assets/editions/modern/compendium-banners/game-rules.png",
-      "path": "packs/rules-reference.db",
-      "type": "JournalEntry",
-      "system": "never-stop-blowing-up"
-    },
-    {
-      "name": "system-guide",
-      "label": "Modern System Guide",
+      "name": "modern-guides",
+      "label": "Modern Guides",
       "banner": "systems/never-stop-blowing-up/assets/editions/modern/compendium-banners/system-guide.png",
-      "path": "packs/system-guide.db",
+      "path": "packs/modern-guides",
       "type": "JournalEntry",
       "system": "never-stop-blowing-up"
     }

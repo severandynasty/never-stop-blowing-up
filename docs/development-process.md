@@ -11,7 +11,7 @@ The repository currently has:
 - Hand-authored CSS
 - CSV content sources
 - Generated NeDB-style item compendium files
-- Hand-maintained journal compendium JSON
+- Markdown-generated journal compendiums
 - One Node build script
 - A manual installation path based on `system.json`
 - Vitest with a framework sample and injury-cost tests using mocked Foundry globals
@@ -106,7 +106,9 @@ For CSV-backed abilities:
 
 Do not hand-edit generated ability packs when the build script can generate the intended result.
 
-Journal pack changes require source and manifest review until journal generation is formalized.
+For journal changes, edit the edition's Markdown and build the Guides packs
+with `npm run build-guides`. Review journal and page ordering, IDs, and
+source-to-pack parity; do not rebuild an open LevelDB pack.
 
 ### UI or Styling Change
 
@@ -346,6 +348,7 @@ The repository currently provides:
 ```powershell
 npm test
 npm run build-group-compendiums
+npm run build-guides
 npm run build-compendiums
 npm run build
 npm run rebuild
@@ -361,8 +364,15 @@ so back up and review any manual pack edits first. To build for inspection
 without touching those packs, use
 `npm run build-group-compendiums -- --output-dir <directory>`.
 
-The full build also rebuilds individual ability and journal packs, whose IDs
-still change on each build. It should not be used just to update group packs.
+The Guides-only command builds the two LevelDB Guides packs and accepts the
+same `--output-dir <directory>` option. Stop the world before replacing open
+packs. Journal IDs and existing page IDs are preserved; new page IDs are
+derived from edition, journal type, and page name. Renaming a new page changes
+its ID unless a mapping is added. Pack-qualified UUIDs from the former
+standalone packs change; update external links and macros manually.
+
+The full build also rebuilds individual ability packs, whose IDs still change
+on each build. It should not be used just to update group or Guides packs.
 The old group-ability `.db` files are legacy output and are not the group
 packs referenced by the manifest.
 

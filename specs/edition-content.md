@@ -109,9 +109,12 @@ game_data/
 The exact directory structure may evolve, but each source file must have a single owning edition.
 
 Edition-specific rules and system-guide Markdown files are authoritative
-journal sources. `scripts/build-compendiums.js` generates separate rules and
-system-guide JournalEntry packs for each edition, alongside the ability item
-packs. Do not edit generated `.db` files as the source of truth.
+journal sources. `scripts/build-compendiums.js` generates one Guides
+JournalEntry pack per edition containing Game Rules followed by System Guide.
+Rules occupy one page; guide sections retain their source order as pages.
+Preserve the existing journal and page IDs when names match, and generate
+stable IDs for new pages. Do not edit generated packs as the source of truth.
+Moving entries into the Guides packs changes their compendium UUIDs.
 
 Generated compendium packs are build artifacts and are not the source of truth.
 Group-ability Item IDs are maintained in each edition's

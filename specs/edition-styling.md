@@ -225,7 +225,7 @@ heroic and practical rather than decorative at the expense of readability.
 ### Compendium pack banners
 
 Decorative banners support the identity of the Modern and Fantasy Player
-Abilities, Group Abilities, Game Rules, and System Guide packs. They are not
+Abilities, Group Abilities, and Guides packs. They are not
 gameplay icons and do not replace suite, ability, or group-ability artwork.
 
 The pack title remains the primary visual element, supplied by the interface
@@ -240,7 +240,7 @@ cropping on the actual pack surface. Modern banners evoke action-movie
 montages, equipment walls, tactical gear, and high-energy props with realistic
 lighting. Fantasy banners evoke guild halls, spellbooks, adventuring
 equipment, maps, and magical artifacts. Detailed artwork direction and the
-eight pack names are defined in [iconography.md](./iconography.md).
+pack names are defined in [iconography.md](./iconography.md).
 
 ### Character and NPC sheets
 
@@ -260,9 +260,9 @@ on existing inline colors to contrast with a new surface.
 
 ### Journals
 
-Scope journal styling to entries from the system's four rules-reference and
-system-guide packs and world imports retaining those compendium source
-references. Apply the world's selected edition to full journal sheets and
+Scope journal styling to entries from the system's two Guides packs and world
+imports retaining their source references, including imports from the former
+rules-reference and system-guide packs. Apply the world's selected edition to full journal sheets and
 standalone page sheets. Do not identify journals by title; world copies without
 source provenance and unrelated system or module journals retain Foundry's
 default presentation.

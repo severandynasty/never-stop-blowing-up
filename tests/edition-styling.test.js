@@ -125,6 +125,8 @@ describe("edition styling infrastructure", () => {
     const renderJournal = hooks.get("renderJournalSheet")[0];
     const renderPage = hooks.get("renderJournalPageSheet")[0];
     for (const pack of [
+      "modern-guides",
+      "fantasy-guides",
       "rules-reference",
       "system-guide",
       "fantasy-rules-reference",
@@ -149,6 +151,7 @@ describe("edition styling infrastructure", () => {
     }
 
     for (const journal of [
+      { documentName: "JournalEntry", _stats: { compendiumSource: "Compendium.never-stop-blowing-up.fantasy-guides.JournalEntry.abc" } },
       { documentName: "JournalEntry", _stats: { compendiumSource: "Compendium.never-stop-blowing-up.fantasy-system-guide.JournalEntry.abc" } },
       { documentName: "JournalEntry", flags: { core: { sourceId: "Compendium.never-stop-blowing-up.rules-reference.abc" } } },
     ]) {

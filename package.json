@@ -6,6 +6,7 @@
   "scripts": {
     "build-compendiums": "node scripts/build-compendiums.js",
     "build-group-compendiums": "node scripts/build-compendiums.js --groups-only",
+    "build-guides": "node scripts/build-compendiums.js --guides-only",
     "build": "npm run build-compendiums",
     "rebuild": "npm run build",
     "test": "vitest run"
