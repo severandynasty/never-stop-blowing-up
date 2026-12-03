@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -8,8 +9,8 @@ const {
   buildAbilitiesCompendium,
   buildGroupAbilitiesCompendium,
   buildJournalCompendium,
+  createGroupAbilityDocuments,
   markdownToJournalPages,
-  main,
 } = require("../scripts/build-compendiums.js");
 
 afterEach(() => {
@@ -44,25 +45,34 @@ describe("compendium sources", () => {
     const write = vi.spyOn(fs, "writeFileSync").mockImplementation(() => {});
     const read = vi.spyOn(fs, "readFileSync");
 
-    main();
+    buildAbilitiesCompendium("modern");
+    const modernGroups = createGroupAbilityDocuments("modern").items;
+    buildJournalCompendium("modern", "gameRules");
+    buildJournalCompendium("modern", "systemGuide");
+    buildAbilitiesCompendium("fantasy");
+    const fantasyGroups = createGroupAbilityDocuments("fantasy").items;
+    buildJournalCompendium("fantasy", "gameRules");
+    buildJournalCompendium("fantasy", "systemGuide");
 
     expect(read.mock.calls.map(([file]) => file)).toEqual([
       path.resolve("game_data", "editions", "modern", "abilities.csv"),
       path.resolve("game_data", "editions", "modern", "group_abilities.csv"),
+      path.resolve("game_data", "editions", "modern", "group_ability_ids.json"),
+      path.resolve("game_data", "editions", "modern", "game_rules.md"),
       path.resolve("game_data", "editions", "modern", "game_rules.md"),
       path.resolve("game_data", "editions", "modern", "system_guide.md"),
       path.resolve("game_data", "editions", "fantasy", "abilities.csv"),
       path.resolve("game_data", "editions", "fantasy", "group_abilities.csv"),
+      path.resolve("game_data", "editions", "fantasy", "group_ability_ids.json"),
+      path.resolve("game_data", "editions", "fantasy", "game_rules.md"),
       path.resolve("game_data", "editions", "fantasy", "game_rules.md"),
       path.resolve("game_data", "editions", "fantasy", "system_guide.md"),
     ]);
     expect(write.mock.calls.map(([file]) => file)).toEqual([
       path.resolve("packs", "abilities.db"),
-      path.resolve("packs", "group-abilities.db"),
       path.resolve("packs", "rules-reference.db"),
       path.resolve("packs", "system-guide.db"),
       path.resolve("packs", "fantasy-abilities.db"),
-      path.resolve("packs", "fantasy-group-abilities.db"),
       path.resolve("packs", "fantasy-rules-reference.db"),
       path.resolve("packs", "fantasy-system-guide.db"),
     ]);
@@ -74,16 +84,14 @@ describe("compendium sources", () => {
         content.split("\n").map(JSON.parse),
       ]));
     const modernAbilities = itemPacks.get("abilities.db");
-    const modernGroups = itemPacks.get("group-abilities.db");
     const fantasyAbilities = itemPacks.get("fantasy-abilities.db");
-    const fantasyGroups = itemPacks.get("fantasy-group-abilities.db");
     expect(modernAbilities.find((item) => item.name === "Smokin'").system.description)
       .toBe("Lower the DC of a Hot Check by 3 when making a first impression.");
-    expect(modernGroups.find((item) => item.name === "1 La Familia: Tough").system.description)
+    expect(modernGroups.find((item) => item.name === "La Familia: Tough").system.description)
       .toBe("(Once Per Episode) Roll Tough on someone else's behalf.");
     expect(fantasyAbilities.find((item) => item.name === "Apprentice").system.description)
       .toBe("-1 to DCs for a Stat of your choice.");
-    expect(fantasyGroups.find((item) => item.name === "1 The Fellowship: Tokens").system.description)
+    expect(fantasyGroups.find((item) => item.name === "The Fellowship: Tokens").system.description)
       .toBe("Spend Mana Tokens for other people at a 1:1 exchange rate.");
     const journalEntries = new Map(write.mock.calls
       .filter(([file]) => /rules-reference|system-guide/.test(path.basename(file)))
@@ -95,6 +103,11 @@ describe("compendium sources", () => {
       type: "JournalEntry",
       name: "Never Stop Blowing Up - Modern Game Rules",
     });
+    const modernRules = journalEntries.get("rules-reference.db").pages[0].text.content;
+    expect(modernRules).toContain("The Continentals (d8)");
+    expect(modernRules).toContain("Tactical Command (d12)");
+    expect(modernRules).not.toContain("The Continentals (d12)");
+    expect(modernRules).not.toContain("Tactical Command (d8)");
     expect(journalEntries.get("system-guide.db").pages.length).toBeGreaterThan(1);
     expect(journalEntries.get("fantasy-rules-reference.db").pages[0].text.content)
       .toContain("Allure");
@@ -130,9 +143,9 @@ describe("compendium sources", () => {
 
       for (const [name, label, file] of [
         ["abilities", "Modern Player Abilities", "abilities.db"],
-        ["group-abilities", "Modern Group Abilities", "group-abilities.db"],
+        ["group-abilities", "Modern Group Abilities", "group-abilities"],
         ["fantasy-abilities", "Fantasy Player Abilities", "fantasy-abilities.db"],
-        ["fantasy-group-abilities", "Fantasy Group Abilities", "fantasy-group-abilities.db"],
+        ["fantasy-group-abilities", "Fantasy Group Abilities", "fantasy-group-abilities"],
         ["rules-reference", "Modern Game Rules", "rules-reference.db"],
         ["system-guide", "Modern System Guide", "system-guide.db"],
         ["fantasy-rules-reference", "Fantasy Game Rules", "fantasy-rules-reference.db"],
@@ -150,16 +163,123 @@ describe("compendium sources", () => {
     });
   });
 
-  it("preserves Modern defaults and rejects unknown editions before writing", () => {
+  it("preserves Modern defaults and rejects unknown editions before writing", async () => {
     const write = vi.spyOn(fs, "writeFileSync").mockImplementation(() => {});
 
     buildAbilitiesCompendium();
-    buildGroupAbilitiesCompendium();
-    expect(write.mock.calls.map(([file]) => path.basename(file))).toEqual(["abilities.db", "group-abilities.db"]);
+    expect(createGroupAbilityDocuments()).toEqual(createGroupAbilityDocuments("modern"));
+    expect(write.mock.calls.map(([file]) => path.basename(file))).toEqual(["abilities.db"]);
 
     expect(() => buildAbilitiesCompendium("../fantasy")).toThrow("Unknown edition");
-    expect(() => buildGroupAbilitiesCompendium("unknown")).toThrow("Unknown edition");
-    expect(write).toHaveBeenCalledTimes(2);
+    await expect(buildGroupAbilitiesCompendium("unknown")).rejects.toThrow("Unknown edition");
+    expect(write).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["modern", "fantasy"])("groups %s items by suite with stable identities", (edition) => {
+    const first = createGroupAbilityDocuments(edition);
+    const second = createGroupAbilityDocuments(edition);
+    expect(first).toEqual(second);
+    expect(first.folders).toHaveLength(9);
+    expect(first.items).toHaveLength(27);
+    for (const folder of first.folders) {
+      expect(folder).toMatchObject({ type: "Item", folder: null, sorting: "m" });
+      const members = first.items.filter((item) => item.folder === folder._id);
+      expect(members).toHaveLength(3);
+      for (const item of members) {
+        expect(folder.name).toBe(`${item.system.groupSuite} (Unlocks at ${item.system.diceRequirement.toUpperCase()})`);
+      }
+    }
+    const ids = JSON.parse(fs.readFileSync(path.resolve("game_data", "editions", edition, "group_ability_ids.json"), "utf8"));
+    for (const item of first.items) {
+      expect(item._id).toBe(ids[item.system.originalName]);
+      expect(item.name).toBe(item.system.originalName);
+    }
+  });
+
+  it.each([
+    ["modern", ["Criminal Conspiracy (Unlocks at D6)", "La Familia (Unlocks at D6)",
+      "Diesel Circus (Unlocks at D8)", "The Continentals (Unlocks at D8)",
+      "Alpha Squad (Unlocks at D10)", "Marauders (Unlocks at D10)",
+      "Tactical Command (Unlocks at D12)", "The Ones (Unlocks at D12)",
+      "Bustin' Makes Me Feel Good (Unlocks at D20)"]],
+    ["fantasy", ["The Fellowship (Unlocks at D6)", "Court of Miracles (Unlocks at D6)",
+      "Beast Masters (Unlocks at D8)", "Bardic College (Unlocks at D8)",
+      "Kingsguard (Unlocks at D10)", "Barbarian Marauders (Unlocks at D10)",
+      "The One Ring (Unlocks at D12)", "Tacticus (Unlocks at D12)",
+      "Champions of the Gods (Unlocks at D20)"]],
+  ])("orders %s suite folders as in the rules", (edition, expected) => {
+    const folders = createGroupAbilityDocuments(edition).folders;
+    expect(folders.sort((a, b) => a.sort - b.sort).map((folder) => folder.name)).toEqual(expected);
+  });
+
+  it("rejects rules that omit a source suite", () => {
+    const originalRead = fs.readFileSync.bind(fs);
+    vi.spyOn(fs, "readFileSync").mockImplementation((file, ...args) => {
+      const content = originalRead(file, ...args);
+      return String(file).endsWith("game_rules.md")
+        ? content.replace("Tactical Command (d12)", "Unknown Squad (d12)")
+        : content;
+    });
+    expect(() => createGroupAbilityDocuments("modern")).toThrow("Unknown, ambiguous, or duplicate group suite");
+  });
+
+  it("rejects group unlocks that disagree with the rules", () => {
+    const originalRead = fs.readFileSync.bind(fs);
+    vi.spyOn(fs, "readFileSync").mockImplementation((file, ...args) => {
+      const content = originalRead(file, ...args);
+      return String(file).endsWith("game_rules.md")
+        ? content.replace("Tactical Command (d12)", "Tactical Command (d8)")
+        : content;
+    });
+    expect(() => createGroupAbilityDocuments("modern")).toThrow("Group suite unlock does not match game rules");
+  });
+
+  it("rejects a group entry with no unlock die", () => {
+    const originalRead = fs.readFileSync.bind(fs);
+    vi.spyOn(fs, "readFileSync").mockImplementation((file, ...args) => {
+      const content = originalRead(file, ...args);
+      return String(file).endsWith("group_abilities.csv")
+        ? content.replace("Tactical Command (Unlocked at d12)", "Tactical Command")
+        : content;
+    });
+    expect(() => createGroupAbilityDocuments("modern")).toThrow("Group suite unlock does not match game rules");
+  });
+
+  it("rejects missing and duplicate group IDs before writing", () => {
+    const originalRead = fs.readFileSync.bind(fs);
+    const ids = JSON.parse(originalRead(path.resolve("game_data", "editions", "modern", "group_ability_ids.json"), "utf8"));
+    const read = vi.spyOn(fs, "readFileSync");
+    read.mockImplementation((file, ...args) => {
+      if (String(file).endsWith("group_ability_ids.json")) return "{}";
+      return originalRead(file, ...args);
+    });
+    expect(() => createGroupAbilityDocuments("modern")).toThrow("Missing, invalid, or duplicate group ability ID");
+    const names = Object.keys(ids);
+    ids[names[1]] = ids[names[0]];
+    read.mockImplementation((file, ...args) => String(file).endsWith("group_ability_ids.json")
+      ? JSON.stringify(ids)
+      : originalRead(file, ...args));
+    expect(() => createGroupAbilityDocuments("modern")).toThrow("Missing, invalid, or duplicate group ability ID");
+  });
+
+  it("round-trips both group packs through the Foundry LevelDB compiler", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "nsbu-pack-test-"));
+    try {
+      const { extractPack } = await import("@foundryvtt/foundryvtt-cli");
+      for (const [edition, pack] of [["modern", "group-abilities"], ["fantasy", "fantasy-group-abilities"]]) {
+        await buildGroupAbilitiesCompendium(edition, root);
+        const extracted = path.join(root, `${edition}-source`);
+        await extractPack(path.join(root, pack), extracted);
+        const docs = fs.readdirSync(extracted).map((file) => JSON.parse(fs.readFileSync(path.join(extracted, file), "utf8")));
+        const { folders, items } = createGroupAbilityDocuments(edition);
+        expect(docs).toHaveLength(folders.length + items.length);
+        for (const doc of [...folders, ...items]) {
+          expect(docs.find((candidate) => candidate._id === doc._id)).toMatchObject(doc);
+        }
+      }
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it("renders Markdown headings, formatting, lists, and guide sections as journal pages", () => {

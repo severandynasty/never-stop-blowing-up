@@ -17,6 +17,7 @@
     {
       "name": "abilities",
       "label": "Modern Player Abilities",
+      "banner": "systems/never-stop-blowing-up/assets/editions/modern/compendium-banners/player-abilities.png",
       "path": "packs/abilities.db",
       "type": "Item",
       "system": "never-stop-blowing-up"
@@ -24,13 +25,15 @@
     {
       "name": "group-abilities",
       "label": "Modern Group Abilities",
-      "path": "packs/group-abilities.db",
+      "banner": "systems/never-stop-blowing-up/assets/editions/modern/compendium-banners/group-abilities.png",
+      "path": "packs/group-abilities",
       "type": "Item",
       "system": "never-stop-blowing-up"
     },
     {
       "name": "fantasy-abilities",
       "label": "Fantasy Player Abilities",
+      "banner": "systems/never-stop-blowing-up/assets/editions/fantasy/compendium-banners/player-abilities.png",
       "path": "packs/fantasy-abilities.db",
       "type": "Item",
       "system": "never-stop-blowing-up"
@@ -38,13 +41,15 @@
     {
       "name": "fantasy-group-abilities",
       "label": "Fantasy Group Abilities",
-      "path": "packs/fantasy-group-abilities.db",
+      "banner": "systems/never-stop-blowing-up/assets/editions/fantasy/compendium-banners/group-abilities.png",
+      "path": "packs/fantasy-group-abilities",
       "type": "Item",
       "system": "never-stop-blowing-up"
     },
     {
       "name": "fantasy-rules-reference",
       "label": "Fantasy Game Rules",
+      "banner": "systems/never-stop-blowing-up/assets/editions/fantasy/compendium-banners/game-rules.png",
       "path": "packs/fantasy-rules-reference.db",
       "type": "JournalEntry",
       "system": "never-stop-blowing-up"
@@ -52,6 +57,7 @@
     {
       "name": "fantasy-system-guide",
       "label": "Fantasy System Guide",
+      "banner": "systems/never-stop-blowing-up/assets/editions/fantasy/compendium-banners/system-guide.png",
       "path": "packs/fantasy-system-guide.db",
       "type": "JournalEntry",
       "system": "never-stop-blowing-up"
@@ -59,6 +65,7 @@
     {
       "name": "rules-reference",
       "label": "Modern Game Rules",
+      "banner": "systems/never-stop-blowing-up/assets/editions/modern/compendium-banners/game-rules.png",
       "path": "packs/rules-reference.db",
       "type": "JournalEntry",
       "system": "never-stop-blowing-up"
@@ -66,6 +73,7 @@
     {
       "name": "system-guide",
       "label": "Modern System Guide",
+      "banner": "systems/never-stop-blowing-up/assets/editions/modern/compendium-banners/system-guide.png",
       "path": "packs/system-guide.db",
       "type": "JournalEntry",
       "system": "never-stop-blowing-up"

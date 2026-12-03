@@ -9,6 +9,7 @@ This specification governs:
 - ability icons
 - group ability icons
 - dice artwork
+- compendium pack banner artwork
 - decorative edition-specific imagery
 
 This specification does not govern:
@@ -257,6 +258,57 @@ Group icons must remain visually related to their parent suite.
 
 ---
 
+## Compendium Pack Banner Artwork
+
+Pack banners are decorative identity artwork, not gameplay icons. Each banner
+supports the identity of its pack and edition while remaining distinct from
+suite icons, ability icons, group ability icons, and dice artwork.
+
+Provide a distinct banner concept for each of these packs:
+
+- Modern Player Abilities
+- Modern Group Abilities
+- Modern Game Rules
+- Modern System Guide
+- Fantasy Player Abilities
+- Fantasy Group Abilities
+- Fantasy Game Rules
+- Fantasy System Guide
+
+Use the pack's subject to guide the imagery: individual abilities, group
+cooperation, rules reference, or system guidance. A family resemblance should
+unify the four banners within each edition without making them identical.
+
+### Hierarchy and composition
+
+- The pack title is the primary identifier when displayed; artwork is
+  secondary and must not compete with it.
+- Compose in a wide landscape format. A 3:1 canvas around 1200 by 400 pixels
+  is a starting point, not a required Foundry display size. Retain sufficient
+  resolution for the eventual display and typical UI scaling.
+- Allow for responsive cropping and leave a quiet, readable title overlay area.
+  Keep critical subjects and details outside the overlay area and crop edges.
+  Adapt the safe areas to the actual placement and crop of the UI.
+- Do not embed text, numbers, labels, or logos in the artwork. Any pack title
+  is supplied separately by the interface; books, maps, screens, and props
+  must not introduce readable writing.
+- Maintain clear large shapes and restrained detail at the displayed size.
+  Avoid visual noise that undermines the title or obscures pack identification.
+
+### Modern banners
+
+Use realistic lighting and action-movie montage imagery, such as an equipment
+wall, tactical gear, and high-energy props. Draw on the Modern action-adventure
+palette and retain a quiet area for the title overlay.
+
+### Fantasy banners
+
+Use a heroic guild-hall atmosphere with spellbooks, adventuring equipment,
+maps, and magical artifacts. Draw on the Fantasy palette and retain a quiet
+area for the title overlay.
+
+---
+
 ## Dice Artwork
 
 Dice artwork should:
@@ -273,6 +325,30 @@ Artwork may change:
 - color palettes
 
 Artwork must not make die values harder to read.
+
+### Modern dice
+
+Modern dice represent escalating action-movie heroics and increasingly
+advanced tactical equipment. Use realistic premium industrial materials:
+brushed gunmetal, dark charcoal, carbon-fiber accents, neon cyan highlights,
+and restrained action orange. Avoid fantasy, magic, runes, medieval materials,
+spacecraft styling, logos, and words. The die's numeric value is required and
+is an exception to the general no-text/number guidance.
+
+Preserve each existing die silhouette, canvas dimensions, transparency, and
+the legibility of its value on character and NPC sheets. Progress visually
+from d4 to d20:
+
+- d4: basic clean machined steel with minimal lighting.
+- d6: reinforced steel and plating with more cyan highlights.
+- d8: tactical hardware, carbon fiber, and more aggressive geometry.
+- d10: specialist layered precision-machined panels and stronger cyan.
+- d12: elite premium materials and bright, prestigious accents.
+- d20: the apex, with dramatic lighting, intense cyan, and vivid orange.
+
+Validate values and silhouettes at normal and reduced display sizes and in
+grayscale. Advancement must remain distinguishable without relying solely on
+color; do not sacrifice readability for visual detail or glow.
 
 ---
 

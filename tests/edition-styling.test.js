@@ -324,6 +324,14 @@ describe("edition styling infrastructure", () => {
     expect(template.trimStart()).toMatch(/^<form\b/);
   });
 
+  it.each(["actor", "npc"])("does not repeat the suite in %s sheet group entries", (sheet) => {
+    const template = readFileSync(new URL(`../templates/${sheet}-sheet.html`, import.meta.url), "utf8");
+    const entry = template.match(/<div class="group-ability-entry"[\s\S]*?<button type="button" class="remove-ability"/)?.[0];
+    expect(entry).toBeDefined();
+    expect(entry).not.toContain("{{item.system.groupSuite}}");
+    expect(entry).toContain("{{item.system.description}}");
+  });
+
   it("bundles textures only in Fantasy sheet rules", () => {
     const css = readFileSync(new URL("../styles/styles.css", import.meta.url), "utf8");
     const rules = [...css.matchAll(/([^{}]+)\{([^{}]*url\("\.\.\/assets\/editions\/fantasy\/textures\/[^"]+"[^{}]*)\}/g)];

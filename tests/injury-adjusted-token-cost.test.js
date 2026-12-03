@@ -42,6 +42,7 @@ function loadRuntime() {
       error: (...args) => context.ui.notifications.error(...args),
     },
     ensureEditionSelected: async () => {},
+    initializeGroupPackSorting: async () => {},
     installEditionReloadListener() {},
     console,
     setTimeout,

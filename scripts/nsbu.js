@@ -6,7 +6,7 @@ import {
   installEditionReloadListener,
   registerEditionSetting,
 } from "./edition/edition-selection.js";
-import { registerEditionCompendiumFilter } from "./edition/edition-compendium-visibility.js";
+import { initializeGroupPackSorting, registerEditionCompendiumFilter } from "./edition/edition-compendium-visibility.js";
 import { nsbuNotifications, registerEditionStyling } from "./edition/edition-styling.js";
 
 function getRollStatLabel(stat) {
@@ -72,6 +72,7 @@ function clearRollSequence(actorId, stat, reason = '') {
 Hooks.once('ready', async function() {
   installEditionReloadListener();
   await ensureEditionSelected();
+  await initializeGroupPackSorting();
   debugLog("=== Setting up NSBU global event handlers ===");
   
   // Restore Track Restart states from persistent actor data

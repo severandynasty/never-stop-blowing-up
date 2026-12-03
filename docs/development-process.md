@@ -345,12 +345,26 @@ The repository currently provides:
 
 ```powershell
 npm test
+npm run build-group-compendiums
 npm run build-compendiums
 npm run build
 npm run rebuild
 ```
 
 `npm test` runs Vitest through `vitest run`.
+
+The group-only command builds the two V12 LevelDB group packs, preserving the
+IDs in `game_data/editions/<edition>/group_ability_ids.json`. Stop the Foundry
+world before building into the system's pack directories: never rebuild an
+open database. The compiler replaces the target packs' contents from source,
+so back up and review any manual pack edits first. To build for inspection
+without touching those packs, use
+`npm run build-group-compendiums -- --output-dir <directory>`.
+
+The full build also rebuilds individual ability and journal packs, whose IDs
+still change on each build. It should not be used just to update group packs.
+The old group-ability `.db` files are legacy output and are not the group
+packs referenced by the manifest.
 
 The repository has no lint script or Foundry-world integration test command yet.
 

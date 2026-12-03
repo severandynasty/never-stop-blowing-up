@@ -37,9 +37,9 @@ lang/
   en.json                       English localization strings
 packs/
   abilities.db                  Modern individual-ability compendium
-  group-abilities.db            Modern group-ability compendium
+  group-abilities/              Modern group-ability LevelDB compendium
   fantasy-abilities.db          Fantasy individual-ability compendium
-  fantasy-group-abilities.db    Fantasy group-ability compendium
+  fantasy-group-abilities/      Fantasy group-ability LevelDB compendium
   rules-reference.db            Modern rules JournalEntry pack
   system-guide.db               Modern guide JournalEntry pack
   fantasy-rules-reference.db    Fantasy rules JournalEntry pack
@@ -261,20 +261,27 @@ For group abilities:
 
 1. CSV rows are read from each edition's `game_data/editions/<edition>/group_abilities.csv`.
 2. Group suite and die requirements are parsed from parenthetical text.
-3. Rows are sorted by die tier and suite.
-4. Entries are mapped to `group-ability` item objects.
-5. Icon paths are checked for missing files and collisions.
-6. JSON-lines are written to `packs/group-abilities.db` (Modern) or `packs/fantasy-group-abilities.db` (Fantasy).
+3. Rows are sorted by die tier and suite; folder order follows the edition's
+   Group Suites rules section, independent of unlock requirements.
+4. Stable Item IDs are read from the edition's `group_ability_ids.json`.
+5. One Folder document is generated per suite, labeled with its CSV unlock die;
+   CSV and rules unlock values must agree. Each `group-ability` Item references
+   its suite folder and has a `Suite: Ability` name without a numeric prefix.
+   Icon paths are checked for missing files and collisions.
+6. Foundry's pack compiler writes LevelDB packs to `packs/group-abilities`
+   and `packs/fantasy-group-abilities`.
 
 The build script is exposed through:
 
 ```powershell
 npm run build-compendiums
+npm run build-group-compendiums
 npm run build
 npm run rebuild
 ```
 
-Item entries and journal/page documents receive UUID-based `_id` values.
+Individual ability entries and journal/page documents receive new UUID-based
+`_id` values on each build. Group-ability IDs are preserved by their mappings.
 The builder creates the Modern and Fantasy item packs and generates each
 edition's rules and system-guide JournalEntry packs from its Markdown sources.
 All eight packs are declared in the system manifest.
@@ -290,9 +297,9 @@ The manifest declares:
 | Pack | Type | Path | Purpose |
 |---|---|---|---|
 | abilities | Item | `packs/abilities.db` | Modern individual player abilities |
-| group-abilities | Item | `packs/group-abilities.db` | Modern team/group abilities |
+| group-abilities | Item | `packs/group-abilities` | Modern team/group abilities |
 | fantasy-abilities | Item | `packs/fantasy-abilities.db` | Fantasy individual abilities |
-| fantasy-group-abilities | Item | `packs/fantasy-group-abilities.db` | Fantasy group abilities |
+| fantasy-group-abilities | Item | `packs/fantasy-group-abilities` | Fantasy group abilities |
 | rules-reference | JournalEntry | `packs/rules-reference.db` | Modern core rules |
 | system-guide | JournalEntry | `packs/system-guide.db` | Modern Foundry usage guide |
 | fantasy-rules-reference | JournalEntry | `packs/fantasy-rules-reference.db` | Fantasy core rules |

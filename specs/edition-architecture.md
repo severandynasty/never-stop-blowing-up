@@ -22,8 +22,9 @@ data or build compendia.
 
 The compendium builder reads edition-specific ability CSV and rules/system-guide
 Markdown sources. It rewrites separate Modern and Fantasy item packs and
-JournalEntry packs. Generated documents receive random UUID-derived IDs on
-each build. The system manifest statically declares the Modern and Fantasy
+JournalEntry packs. Group-ability Item IDs are mapped in edition-specific
+source files and suite folder IDs are deterministic. Other generated documents
+receive random UUID-derived IDs on each build. The system manifest statically declares the Modern and Fantasy
 packs. Items dragged onto
 actors become embedded copies and do not automatically update when a source
 compendium changes.
@@ -126,10 +127,9 @@ Edition-specific content and build requirements are defined in
 
 ### Stable pack identities
 
-The minimum multi-edition builder temporarily generates new IDs on every build.
-Stabilizing item identities remains future work; preserve current Modern IDs
-where practical and document any necessary migration. Until then, rebuilding
-either edition changes every generated item ID.
+Group-ability Item IDs are preserved through the per-edition ID mappings.
+Stabilizing other generated Item and journal identities remains future work;
+rebuilding those packs still changes their IDs.
 
 ## Future Work
 

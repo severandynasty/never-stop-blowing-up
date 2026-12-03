@@ -160,10 +160,10 @@ New ‘group suites’ of abilities are unlocked for purchase once all players r
   - **Double Explosion:** Doubles your amount of tokens.
   - **Drive Check:** On a successful Drive Check, make another skill check.
   - **Injury Advantage:** Roll twice on the first roll after an injury.
-- **🎖️ Tactical Command (d8):** Military precision and coordination
-  - **Reroll:** Reroll on a failure.
-  - **Shared Tokens:** Spend Turbo Tokens across scenes.
-  - **Token Gain:** Characters gain a Turbo Token at the end of a scene where they have zero.
+- **🎩 The Continentals (d8):** Sophisticated espionage
+  - **Hot Checks:** Two successful Hot Checks auto-succeeds on stealing from an opponent.
+  - **Melee:** Lower the DC of a Weapons Checks using melee weapons.
+  - **Wits:** Turbo Tokens for Wits help increase the die type.
 - **🎯 Alpha Squad (d10):** Elite team operations
   - **Group Explosion:** In a scene where everyone uses a different skill, reduce the range to Blow Up by 1.
   - **Skill Add:** Two people roll the same skill and add the totals together.
@@ -172,10 +172,10 @@ New ‘group suites’ of abilities are unlocked for purchase once all players r
   - **+10:** Beating an opponent by more than 10 means you defeat an additional opponent.
   - **Destroyer:** Gain a Turbo Token on any turn where you destroy an object.
   - **Firestarter:** Start a fire, short circuit electronics, or dissolve a structure as part of any action.
-- **🎩 The Continentals (d12):** Sophisticated espionage
-  - **Hot Checks:** Two successful Hot Checks auto-succeeds on stealing from an opponent.
-  - **Melee:** Lower the DC of a Weapons Checks using melee weapons.
-  - **Wits:** Turbo Tokens for Wits help increase the die type.
+- **🎖️ Tactical Command (d12):** Military precision and coordination
+  - **Reroll:** Reroll on a failure.
+  - **Shared Tokens:** Spend Turbo Tokens across scenes.
+  - **Token Gain:** Characters gain a Turbo Token at the end of a scene where they have zero.
 - **🏆 The Ones (d12):** Peak performance and excellence
   - **Max Roll:** Treat a Nat 1 as a max die roll.
   - **Reroll:** Reroll a failure with a different skill.

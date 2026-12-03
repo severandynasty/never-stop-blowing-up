@@ -44,6 +44,24 @@ export function registerEditionCompendiumFilter() {
   });
 }
 
+export async function initializeGroupPackSorting() {
+  const names = ["group-abilities", "fantasy-group-abilities"]
+    .map(name => `${SYSTEM_ID}.${name}`);
+  const modes = game.settings.get("core", "collectionSortingModes");
+  const missing = names.filter(name => !Object.prototype.hasOwnProperty.call(modes, name));
+  if (!missing.length) return;
+
+  const packs = missing.map(name => {
+    const pack = game.packs.get(name);
+    if (!pack) throw new Error(`Missing group ability compendium: ${name}`);
+    return pack;
+  });
+  const updated = { ...modes };
+  for (const name of missing) updated[name] = "m";
+  await game.settings.set("core", "collectionSortingModes", updated);
+  for (const pack of packs) pack.initializeTree();
+}
+
 function getSystemPackName(collection) {
   if (typeof collection !== "string") return undefined;
   if (ALL_EDITION_PACKS.has(collection)) return collection;

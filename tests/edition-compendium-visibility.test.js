@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   filterEditionCompendia,
   getEditionPackNames,
+  initializeGroupPackSorting,
   registerEditionCompendiumFilter,
 } from "../scripts/edition/edition-compendium-visibility.js";
 
@@ -99,5 +100,43 @@ describe("edition compendium availability", () => {
 
     expect(modernPack.remove).toHaveBeenCalledOnce();
     expect(fantasyPack.remove).not.toHaveBeenCalled();
+  });
+
+  it("defaults only unspecified group pack sorting to manual", async () => {
+    const modern = { initializeTree: vi.fn() };
+    const fantasy = { initializeTree: vi.fn() };
+    const set = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("game", {
+      settings: {
+        get: () => ({ "another-system.items": "a", [`${SYSTEM_ID}.group-abilities`]: "a" }),
+        set,
+      },
+      packs: new Map([
+        [`${SYSTEM_ID}.group-abilities`, modern],
+        [`${SYSTEM_ID}.fantasy-group-abilities`, fantasy],
+      ]),
+    });
+
+    await initializeGroupPackSorting();
+
+    expect(set).toHaveBeenCalledWith("core", "collectionSortingModes", {
+      "another-system.items": "a",
+      [`${SYSTEM_ID}.group-abilities`]: "a",
+      [`${SYSTEM_ID}.fantasy-group-abilities`]: "m",
+    });
+    expect(modern.initializeTree).not.toHaveBeenCalled();
+    expect(fantasy.initializeTree).toHaveBeenCalledOnce();
+  });
+
+  it("does not overwrite existing group pack sort choices", async () => {
+    const set = vi.fn();
+    vi.stubGlobal("game", {
+      settings: { get: () => ({
+        [`${SYSTEM_ID}.group-abilities`]: "m",
+        [`${SYSTEM_ID}.fantasy-group-abilities`]: "a",
+      }), set },
+    });
+    await initializeGroupPackSorting();
+    expect(set).not.toHaveBeenCalled();
   });
 });

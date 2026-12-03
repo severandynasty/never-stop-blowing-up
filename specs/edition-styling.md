@@ -75,6 +75,7 @@ Supported edition assets include:
 
 - ability icons
 - group ability icons
+- compendium pack banners
 - decorative imagery
 - textures
 - dice artwork
@@ -166,8 +167,10 @@ gradient with a flat reference color.
 - Panels and borders: dark insets with cyan or orange edges and subtle glow.
 - Buttons: high-contrast dark controls with neon interaction feedback; retain
   recognizable edit, disabled, warning, and destructive states.
-- Dice and stats: retain the existing dice artwork, grid, and energetic
-  highlights without obscuring die faces or values.
+- Dice and stats: use Modern dice artwork evoking escalating action-movie
+  heroics and increasingly advanced tactical equipment. Preserve the existing
+  silhouettes, image dimensions, transparency, grid, controls, and clear die
+  values, including the overlapping Track Restart dice.
 - Ability and group-ability artwork: retain recognizable existing pictograms
   and asset paths, with bright category colors on a consistent dark,
   cyan-edged action-movie frame.
@@ -218,6 +221,26 @@ heroic and practical rather than decorative at the expense of readability.
   their displayed sizes without depending on embedded labels.
 
 ## Surface Requirements
+
+### Compendium pack banners
+
+Decorative banners support the identity of the Modern and Fantasy Player
+Abilities, Group Abilities, Game Rules, and System Guide packs. They are not
+gameplay icons and do not replace suite, ability, or group-ability artwork.
+
+The pack title remains the primary visual element, supplied by the interface
+rather than embedded in the image. Banner artwork must contain no text and
+must reserve a readable overlay area; critical details must not sit behind the
+title or at crop edges. Preserve title contrast and existing pack controls and
+interactions. A missing banner must not prevent the pack from rendering.
+
+Use wide landscape compositions; a 3:1 canvas around 1200 by 400 pixels is
+guidance rather than a fixed display requirement. Account for scaling and
+cropping on the actual pack surface. Modern banners evoke action-movie
+montages, equipment walls, tactical gear, and high-energy props with realistic
+lighting. Fantasy banners evoke guild halls, spellbooks, adventuring
+equipment, maps, and magical artifacts. Detailed artwork direction and the
+eight pack names are defined in [iconography.md](./iconography.md).
 
 ### Character and NPC sheets
 

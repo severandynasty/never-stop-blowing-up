@@ -42,6 +42,22 @@ Group ability names, suite names, and descriptive text may differ between editio
 
 Unlock progression and mechanical structure remain equivalent unless an approved gameplay specification states otherwise.
 
+Each edition's group-ability Item compendium contains one native folder per
+suite. Every generated group-ability Item belongs to its suite's folder.
+Folder order follows the Group Suites section of the edition's `game_rules.md`;
+folder names include `Unlocks at D<die>`, using the CSV unlock requirement.
+The CSV remains authoritative for unlock requirements and ability content, and
+the builder rejects unlock values that disagree with the rules. Modern Tactical
+Command unlocks at d12 and The Continentals at d8.
+Generated Item names use `Suite: Ability` without a numeric sort prefix.
+Default these two compendiums to manual sorting for clients that have not
+chosen a sort mode, while respecting explicit client preferences. This
+organization does not change actor-embedded Items, gameplay, or artwork.
+
+On character and NPC sheets, group-ability entries show the ability name and
+description without an additional suite-name label. This presentation does not
+change the stored name, suite, or description.
+
 ### Compendium Content
 
 Edition-specific compendium content may include:
@@ -97,6 +113,11 @@ system-guide JournalEntry packs for each edition, alongside the ability item
 packs. Do not edit generated `.db` files as the source of truth.
 
 Generated compendium packs are build artifacts and are not the source of truth.
+Group-ability Item IDs are maintained in each edition's
+`group_ability_ids.json`; suite folder IDs are derived from edition and suite
+name. Preserve existing IDs when renaming an ability by updating its mapping.
+New abilities require a new unique 16-character Foundry ID in that mapping.
+The builder rejects missing, duplicate, or stale mappings.
 
 ## Edition Asset Organization
 
@@ -135,7 +156,7 @@ Existing compendium entries and actor-embedded items may still reference the
 former Modern asset paths, which no longer resolve after the move. Updating a
 pack does not update embedded items. Migration of those references is not part
 of this asset reorganization. Do not rebuild packs solely to move artwork;
-the current builder temporarily generates new random IDs for every rebuild.
+the other Item and journal builders still generate new random IDs on rebuild.
 
 ## Content Equivalence
 
@@ -174,8 +195,8 @@ Changes to edition content should verify:
 1. Modern and Fantasy content have clearly identified authoritative sources.
 2. Generated compendiums are derived from edition-specific source content.
 3. Gameplay mechanics remain unchanged unless governed by a gameplay specification.
-4. Generated content can be rebuilt from source files; IDs remain random until
-   identity stabilization is implemented.
+4. Group-ability IDs remain stable across builds; other generated content
+   still uses random IDs until its identity stabilization is implemented.
 5. Worlds use content appropriate to their selected edition.
 6. Embedded actor items are treated as independent copies after import.
 7. Edition-specific generated entries use valid artwork for their edition.
