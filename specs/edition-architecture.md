@@ -6,18 +6,19 @@ Define how Modern and Fantasy editions are selected and applied in a Foundry
 world. An edition determines terminology and edition-specific content; it does
 not change gameplay mechanics or actor data.
 
-The edition is selected during world setup and is effectively fixed after
-world creation. This specification supersedes runtime-switching assumptions in
-the former theme specifications.
+The edition is selected on first world launch and is fixed after selection.
+This specification supersedes runtime-switching assumptions in earlier
+presentation code.
 
 ## Current State
 
-The runtime currently registers a world-scoped `theme` setting with Modern
-and Fantasy values, a Modern default, and a user-facing settings control.
-Presentation code reads that value when rendering labels.
+The runtime registers a world-scoped `edition` setting. A GM must choose
+Modern or Fantasy on first launch; until a valid value is saved, initialization
+waits. Other users see a waiting message. The selected value is not exposed as
+a normal settings control.
 
-ThemeManager currently provides stat and Token terminology mappings. It does
-not own ability data or build compendia.
+The edition service provides terminology mappings. It does not own ability
+data or build compendia.
 
 The compendium builder reads edition-specific ability CSV and rules/system-guide
 Markdown sources. It rewrites separate Modern and Fantasy item packs and
@@ -29,17 +30,18 @@ compendium changes.
 
 ## Edition Selection
 
-- A new world must choose Modern or Fantasy during setup, before normal play.
+- A world without a valid edition must choose Modern or Fantasy before normal
+  system initialization continues.
 - Store the choice as one validated, world-level edition value: `modern` or
   `fantasy`.
-- Treat the edition as fixed after setup. Changing it later requires an
-  explicit administrative migration or reset, not an ordinary settings change.
-- Existing worlds must preserve their saved `theme` choice when migrating:
-  `modern` maps to Modern Edition and `fantasy` maps to Fantasy Edition.
-- Missing or invalid legacy values require an explicit resolution; migration
-  must not silently change a world’s edition.
-- Verify the setup experience against the supported Foundry V12 lifecycle.
-  A world setting alone is not a setup-selection flow.
+- Treat the edition as fixed after selection. Runtime switching is unsupported.
+- Do not read, map, or migrate any former setting. There are no supported
+  legacy worlds.
+- A missing or invalid value requires an explicit GM selection; never default
+  silently to an edition.
+- Closing the selection dialog must not resume initialization. Clients without
+  a selected edition remain blocked until a GM saves one.
+- Reload connected clients after the edition is saved.
 
 ## Edition Differences
 
@@ -70,8 +72,7 @@ Beast Taming, Antics, and Magic. `system.turboTokens` remains the resource field
 even when Fantasy displays Mana Tokens.
 
 For equivalent inputs and game state, both editions must produce identical
-gameplay results. Selecting or migrating an edition must not modify actor
-gameplay data.
+gameplay results. Selecting an edition must not modify actor gameplay data.
 
 The [injury-adjusted Token cost specification](./injury-adjusted-token-cost.md)
 continues to apply to both editions without mechanical changes.
@@ -83,7 +84,7 @@ continues to apply to both editions without mechanical changes.
 Provide one small edition service as the canonical reader of the world’s saved
 edition. It should validate the value and provide access to terminology and
 edition-specific compendium identifiers. Callers should not independently read
-a theme setting or select an edition.
+the world setting or select an edition.
 
 Terminology lookup may remain an internal implementation detail of this
 service. Do not put ability text, CSV parsing, or gameplay rules into the
@@ -94,11 +95,30 @@ world edition is authoritative.
 
 ### Edition-specific compendia
 
-One Foundry system installation may serve worlds with different editions,
-while the system manifest statically declares its packs. The world edition
-must determine which edition-specific content the system surfaces or
-recommends. Verify in Foundry V12 whether unselected packs can be hidden
-through a supported API if hiding them is required.
+One Foundry system installation may serve worlds with different editions.
+The system manifest statically declares all eight edition-specific packs, but
+the selected world edition determines which packs are available through normal
+Foundry and system interfaces.
+
+After selection, expose only the matching edition's four packs:
+
+| Edition | Ability packs | Journal packs |
+| --- | --- | --- |
+| Modern | `abilities`, `group-abilities` | `rules-reference`, `system-guide` |
+| Fantasy | `fantasy-abilities`, `fantasy-group-abilities` | `fantasy-rules-reference`, `fantasy-system-guide` |
+
+Unselected packs must not appear in the Compendium Directory or in any
+system-provided browse, search, open, drag, or import workflow. All
+system-provided pack choices must use an edition-specific allow-list derived
+from the canonical edition service. Applying this UI availability rule must
+not rewrite pack contents or change their source data.
+
+This is a user-interface behavior, not an authorization or security boundary.
+Foundry V12 continues to register all packs from the static system manifest,
+and direct access through developer tools is out of scope. Use a supported V12
+pack-visibility or directory-filtering mechanism and verify it works across
+normal Foundry UI surfaces and user roles. Do not rely on brittle styling if a
+supported filtering or visibility mechanism is available.
 
 Do not imply that changing a compendium updates actor-embedded copies.
 Edition-specific content and build requirements are defined in
@@ -111,33 +131,26 @@ Stabilizing item identities remains future work; preserve current Modern IDs
 where practical and document any necessary migration. Until then, rebuilding
 either edition changes every generated item ID.
 
-## Migration Path
+## Future Work
 
 1. Inventory and approve terminology, abilities, group abilities, and any
    edition-specific compendium content. Confirm mechanical equivalence as
    specified in [edition-content.md](./edition-content.md).
 2. Preserve existing Modern content as the baseline and address random-per-build
    IDs in a future identity-stabilization step.
-3. Add a canonical world-edition accessor and migrate presentation callers away
-   from the runtime `theme` setting.
-4. Migrate existing worlds by preserving their saved `theme` choice. Require
-   explicit resolution for missing or invalid values.
-5. Add and test the new-world setup choice. Prevent normal play until the
-   edition is saved.
-6. Generate edition-specific packs from their authoritative sources and
+3. Generate edition-specific packs from their authoritative sources and
    implement edition-aware routing.
-7. Decide separately whether actor-embedded items remain as-is or receive an
+4. Decide separately whether actor-embedded items remain as-is or receive an
    explicit migration. Do not treat them as live compendium references.
-8. Verify automated tests and Foundry V12 behavior before deprecating the
-   legacy `theme` setting. Retain its stored value until migration is verified.
+5. Verify the setup flow and compendium UI availability in Foundry V12.
 
 ## Acceptance Criteria
 
-1. New worlds select an edition during setup and persist it at world scope.
-2. Existing worlds retain their prior Modern or Fantasy selection.
+1. A world without an edition requires an explicit Modern or Fantasy selection
+   and persists it at world scope.
+2. No ordinary runtime control switches a world’s edition after selection.
 3. The selected edition governs terminology and applicable compendium content.
-4. No ordinary runtime control switches a world’s edition after setup.
-5. Equivalent game state and actions produce identical mechanical results
+4. Equivalent game state and actions produce identical mechanical results
    under both editions.
-6. Actor schema, gameplay fields, and internal stat keys remain unchanged.
-7. Edition-specific packs and migration behavior are validated in Foundry V12.
+5. Actor schema, gameplay fields, and internal stat keys remain unchanged.
+6. Edition-specific packs and setup behavior are validated in Foundry V12.

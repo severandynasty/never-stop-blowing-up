@@ -19,12 +19,12 @@ These are presentation names for shared stats, resources, and mechanics.
 They do not change actor fields or the rules. See the **Fantasy Game Rules**
 journal pack for the Fantasy ability and group-ability reference.
 
-### Current Edition Setting
+### Edition Selection
 
-The current system uses a world-level **theme** setting with Modern and
-Fantasy choices. Select Fantasy in the system settings for Fantasy labels.
-The planned edition choice during world setup is not yet implemented; there
-is no setup wizard described by this guide.
+On first world launch, a GM chooses Modern or Fantasy in the edition dialog.
+The choice is saved for the world and cannot be changed during normal play.
+Players see a waiting message until a GM makes the selection. This guide's
+Fantasy labels and content apply when Fantasy is selected.
 
 ### Quick Start
 

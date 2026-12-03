@@ -38,6 +38,12 @@ The visible injury-status labels are:
 | `2` | Severe |
 | `3` | Adrenalized |
 
+For the character-sheet status display, a missing or null injury value is
+shown as `0`, and the strings `"0"` through `"3"` are displayed like their
+numeric equivalents. Other values display `Unknown` and produce a console
+warning. This display normalization does not update the actor or change token
+cost calculations.
+
 NPC sheets have the Injury control but do not render the character-sheet injury-status label.
 
 ## Cost Ratio

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getInjuryAdjustedTokenInfo } from "../scripts/rules/injury-adjusted-token-cost.js";
-import { getStatLabel, getTokenLabel, getTrackRestartLabel } from "../scripts/themes/theme-manager.js";
+import { getStatLabel, getTokenLabel, getTrackRestartLabel } from "../scripts/edition/edition-terminology.js";
 
 // Load runtime handlers without executing Foundry lifecycle hooks.
 function loadRuntime() {
@@ -22,7 +22,10 @@ function loadRuntime() {
       once(name, handler) { hooks.set(name, handler); },
       on() {},
     },
-    ActorSheet: class { activateListeners() {} },
+    ActorSheet: class {
+      activateListeners() {}
+      getData() { return {}; }
+    },
     ItemSheet: class {},
     document,
     $: () => emptySelection,
@@ -32,13 +35,21 @@ function loadRuntime() {
     getStatLabel,
     getTokenLabel,
     getTrackRestartLabel,
+    getSelectedEdition: () => context.game.settings.get("never-stop-blowing-up", "edition"),
+    nsbuNotifications: {
+      info: (...args) => context.ui.notifications.info(...args),
+      warn: (...args) => context.ui.notifications.warn(...args),
+      error: (...args) => context.ui.notifications.error(...args),
+    },
+    ensureEditionSelected: async () => {},
+    installEditionReloadListener() {},
     console,
     setTimeout,
     clearTimeout,
   });
   const source = readFileSync(new URL("../scripts/nsbu.js", import.meta.url), "utf8");
   const runtimeSource = source.replace(
-    /^import \{ [^}]+ \} from "[^"]+";\r?\n/gm,
+    /^import\s+\{[\s\S]*?\}\s+from\s+"[^"]+";\r?\n/gm,
     "",
   );
   runInContext(runtimeSource, context, { filename: "nsbu.js" });
@@ -49,7 +60,7 @@ function loadRuntime() {
   };
 }
 
-function loadActorSheet(sheetClass, theme) {
+function loadActorSheet(sheetClass, edition) {
   const runtime = loadRuntime();
   const listeners = new Map();
   const selections = new Map();
@@ -82,7 +93,7 @@ function loadActorSheet(sheetClass, theme) {
   };
 
   runtime.context.game = {
-    settings: { get: (namespace, key) => key === "theme" ? theme : false },
+    settings: { get: (namespace, key) => key === "edition" ? edition : false },
   };
   runtime.context.ui = { notifications: { info: vi.fn() } };
   runtime.context.Dialog = { confirm: vi.fn().mockResolvedValue(true) };
@@ -95,6 +106,68 @@ function loadActorSheet(sheetClass, theme) {
 
   return { runtime, actor, sheet, listeners };
 }
+
+describe("roll button presentation", () => {
+  it.each([
+    [0, "Accept Roll (Total: 3)", "var(--nsbu-roll-accept)"],
+    [1, "Add 1 Tokens (New Total: 4)", "var(--nsbu-roll-add)"],
+    [5, "Add 5 Tokens → BLOW UP!", "var(--nsbu-roll-blow-up)"],
+  ])("retains the roll action and uses an edition color for %i tokens", (tokens, label, background) => {
+    const { context } = loadRuntime();
+    const text = vi.fn();
+    const css = vi.fn();
+    const values = { "final-total": 3, "current-die": 8, "die-value": 3 };
+    const button = {
+      find: () => ({ text }),
+      data: (key) => values[key],
+      css,
+    };
+    context.updateCombinedButtonText({
+      find: (selector) => selector === ".token-input" ? { val: () => tokens } : button,
+    });
+    expect(text).toHaveBeenCalledWith(label);
+    expect(css).toHaveBeenCalledWith("background", background);
+  });
+});
+
+describe("character injury status display", () => {
+  it.each([
+    [undefined, 0],
+    [null, 0],
+    [0, 0],
+    [1, 1],
+    [2, 2],
+    [3, 3],
+    ["0", 0],
+    ["1", 1],
+    ["2", 2],
+    ["3", 3],
+  ])("normalizes %s to display level %s without updating the actor", (injuries, expected) => {
+    const { actor, sheet } = loadActorSheet("NSBUActorSheet", "fantasy");
+    actor.system.injuries = injuries;
+    const data = sheet.getData();
+
+    expect(data.injuryStatusLevel).toBe(expected);
+    expect(data.injuryStatusInvalid).toBe(false);
+    expect(data.system.injuries).toBe(injuries);
+    expect(actor.update).not.toHaveBeenCalled();
+  });
+
+  it.each(["", "severe", "4", -1, 4, 1.5, false])("flags and logs invalid injury value %s", (injuries) => {
+    const { actor, sheet } = loadActorSheet("NSBUActorSheet", "modern");
+    actor.system.injuries = injuries;
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const data = sheet.getData();
+      expect(data.injuryStatusLevel).toBeUndefined();
+      expect(data.injuryStatusInvalid).toBe(true);
+      expect(warn).toHaveBeenCalledWith("Invalid character injury value:", actor.id, injuries);
+      expect(actor.update).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
+  });
+});
 
 describe("injury-adjusted token cost", () => {
   it.each([
@@ -146,14 +219,14 @@ describe("injury-adjusted token cost", () => {
   });
 });
 
-describe("theme-aware actor sheet token messages", () => {
+describe("edition-aware actor sheet token messages", () => {
   it.each([
     ["NSBUActorSheet", "modern", "Turbo Tokens"],
     ["NSBUActorSheet", "fantasy", "Mana Tokens"],
     ["NSBUNPCSheet", "modern", "Turbo Tokens"],
     ["NSBUNPCSheet", "fantasy", "Mana Tokens"],
-  ])("uses %s terminology in the %s theme", async (sheetClass, theme, tokenLabel) => {
-    const { runtime, actor, listeners } = loadActorSheet(sheetClass, theme);
+  ])("uses %s terminology in the %s edition", async (sheetClass, edition, tokenLabel) => {
+    const { runtime, actor, listeners } = loadActorSheet(sheetClass, edition);
     const event = { preventDefault() {} };
 
     await listeners.get(".new-episode-btn:click")(event);
@@ -180,12 +253,12 @@ describe("theme-aware actor sheet token messages", () => {
   });
 });
 
-describe("theme-aware Track Restart controls", () => {
+describe("edition-aware Track Restart controls", () => {
   it.each([
     ["modern", "Track Restart"],
     ["fantasy", "Reincarnation"],
-  ])("preserves state and uses %s terminology", async (theme, label) => {
-    const { runtime, actor, sheet, listeners } = loadActorSheet("NSBUActorSheet", theme);
+  ])("preserves state and uses %s terminology", async (edition, label) => {
+    const { runtime, actor, sheet, listeners } = loadActorSheet("NSBUActorSheet", edition);
     const change = listeners.get(".track-restart-checkbox:change");
 
     await change({ currentTarget: { dataset: { stat: "drive" }, checked: true } });
@@ -217,7 +290,7 @@ describe("combined roll token spending", () => {
   let details;
   let triggered;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     runtime = loadRuntime();
     actor = {
       id: "actor",
@@ -296,10 +369,10 @@ describe("combined roll token spending", () => {
     runtime.context.game = {
       actors: { contents: [], get: () => actor },
       messages: { get: () => message },
-      settings: { get: (scope, key) => key === "theme" ? "modern" : false },
+      settings: { get: (scope, key) => key === "edition" ? "modern" : false },
     };
     runtime.context.ui = { notifications: { warn } };
-    runtime.hooks.get("ready")();
+    await runtime.hooks.get("ready")();
   });
 
   async function clickCombined() {
@@ -323,7 +396,7 @@ describe("combined roll token spending", () => {
     ["hot", "ALLURE"],
     ["tech", "MAGIC"],
   ])("uses the fantasy label for a %s roll card update", async (stat, label) => {
-    runtime.context.game.settings.get = (scope, key) => key === "theme" ? "fantasy" : false;
+    runtime.context.game.settings.get = (scope, key) => key === "edition" ? "fantasy" : false;
     button.data.stat = stat;
     await clickCombined();
 
@@ -337,7 +410,7 @@ describe("combined roll token spending", () => {
 
   it.each(["d20", "d100"])("uses fantasy labels when a token blow-up continues with %s", async (die) => {
     runtime.context.game.settings.get = (scope, key) => {
-      if (key === "theme") return "fantasy";
+      if (key === "edition") return "fantasy";
       if (key === "d20BlowUpDie") return die;
       return false;
     };
@@ -409,7 +482,7 @@ describe("combined roll token spending", () => {
 
   it("uses the Fantasy resource label in unaffordable spend notifications", async () => {
     actor.system.turboTokens = 3;
-    runtime.context.game.settings.get = (scope, key) => key === "theme" ? "fantasy" : false;
+    runtime.context.game.settings.get = (scope, key) => key === "edition" ? "fantasy" : false;
     await clickCombined();
 
     expect(actor.update).not.toHaveBeenCalled();
@@ -428,15 +501,15 @@ describe("combined roll token spending", () => {
   });
 });
 
-describe("theme-aware roll presentation", () => {
-  function prepareRoll(theme, values = [2], continuation = "d100") {
+describe("edition-aware roll presentation", () => {
+  function prepareRoll(edition, values = [2], continuation = "d100") {
     const runtime = loadRuntime();
     const messages = [];
     runtime.context.game = {
       user: { id: "user" },
       settings: {
         get: (scope, key) => {
-          if (key === "theme") return theme;
+          if (key === "edition") return edition;
           if (key === "d20BlowUpDie") return continuation;
           return undefined;
         },
@@ -469,18 +542,35 @@ describe("theme-aware roll presentation", () => {
     ["modern", "tech", "TECH"],
     ["fantasy", "hot", "ALLURE"],
     ["fantasy", "tech", "MAGIC"],
-  ])("displays %s %s on a normal roll card", async (theme, stat, label) => {
-    const { runtime, actor, messages } = prepareRoll(theme);
+  ])("displays %s %s on a normal roll card", async (edition, stat, label) => {
+    const { runtime, actor, messages } = prepareRoll(edition);
     await runtime.context.createInteractiveDiceRoll(actor, stat, 6, 0, "sequence");
 
     expect(messages).toHaveLength(1);
     expect(messages[0].flavor).toBe(`${label} Roll`);
     expect(messages[0].content).toContain(`Rolling ${label} (d6): 2`);
     expect(messages[0].content).toContain(
-      `<label>${theme === "modern" ? "Turbo Tokens" : "Mana Tokens"} (`,
+      `<label>${edition === "modern" ? "Turbo Tokens" : "Mana Tokens"} (`,
     );
     expect(messages[0].content).toContain(`data-stat="${stat}"`);
     expect(actor.update).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["modern", 2, true],
+    ["modern", 4, false],
+    ["fantasy", 2, true],
+    ["fantasy", 4, false],
+  ])("keeps the %s auto-blow-up control state with %i tokens", async (edition, tokens, disabled) => {
+    const { runtime, actor, messages } = prepareRoll(edition);
+    actor.system.turboTokens = tokens;
+    await runtime.context.createInteractiveDiceRoll(actor, "hot", 6, 0, "sequence");
+
+    const autoButton = messages[0].content.match(/<button type="button" class="auto-blowup-btn"[\s\S]*?>/)[0];
+    expect(/\sdisabled\s/.test(autoButton)).toBe(disabled);
+    expect(autoButton).toContain(disabled
+      ? "var(--nsbu-roll-inline-disabled-surface)"
+      : "var(--nsbu-roll-control-surface)");
   });
 
   it.each(["d20", "d100"])("uses the fantasy label for natural blow-up and continued %s cards", async (die) => {
@@ -502,8 +592,8 @@ describe("theme-aware roll presentation", () => {
     ["modern", "hot", "HOT"],
     ["fantasy", "hot", "ALLURE"],
     ["fantasy", "tech", "MAGIC"],
-  ])("uses %s %s in the previous-roll dialog", async (theme, stat, label) => {
-    const { runtime, actor } = prepareRoll(theme);
+  ])("uses %s %s in the previous-roll dialog", async (edition, stat, label) => {
+    const { runtime, actor } = prepareRoll(edition);
     runtime.context.Dialog = { confirm: vi.fn().mockResolvedValue(false) };
     runtime.context.ui = { notifications: { warn: vi.fn() } };
     runInContext(`activeRollSequences.set("actor-${stat}", "previous")`, runtime.context);
