@@ -112,8 +112,6 @@ At the end of each session, players may use remaining Mana Tokens to purchase
 extra abilities. Individual abilities cost 2 Mana Tokens.
 
 The following names and descriptions follow the Fantasy ability source.
-Mechanical wording that differs from Modern content is retained from that
-source and identified in the Unresolved Content Decisions section.
 
 - **Apprentice:** -1 to DCs for a stat of your choice.
 - **Bag of Holding:** (GM's discretion) Spend 2 Mana Tokens to just happen to
@@ -143,11 +141,11 @@ source and identified in the Unresolved Content Decisions section.
   an opponent.
 - **Inspiring:** Each time you succeed at a check, an ally of your choice in
   the same scene receives 1 Mana Token.
-- **Journeyman:** -3 to DCs for a stat of your choice.
+- **Journeyman:** (Replaces Apprentice) -3 to DCs for a stat of your choice.
 - **Leap of Faith:** Lower the DC of an Antics check by 3 when making a jump
   that could injure you.
 - **Lucky:** (Once per session) Spend 2 Mana Tokens to reroll any check.
-- **Master:** -5 to DCs for a stat of your choice.
+- **Master:** (Replaces Journeyman) -5 to DCs for a stat of your choice.
 - **Moneylender:** Spend a Mana Token to ease a bad situation with cash.
 - **Menacing:** Use Brawl instead of Allure when intimidating an NPC.
 - **Neckbreaker:** Roll a Brawl check to 'harmlessly' incapacitate any opponent
@@ -211,8 +209,9 @@ A band whose bond with beasts carries into the dangers of an adventure.
 
 - **Injury Advantage:** Roll twice on the first roll after suffering an
   injury.
-- **Double Explosion:** When you roll two subsequent explosions on a single
-  check, double the number of Mana Tokens gained.
+- **Double Explosion:** When two dice explode in a row during a single check,
+  whether naturally or by spending Mana Tokens, double the Mana Tokens you have
+  after any spending needed for the second explosion.
 - **Beast Lore:** On a successful Beast Taming check, immediately make another
   skill check.
 
@@ -221,8 +220,8 @@ A band whose bond with beasts carries into the dangers of an adventure.
 A fellowship of performers and scholars who turn words and wit to advantage.
 
 - **Cunning Action:** Mana Tokens spent for Wits also increase the die type.
-- **Alluring Hands:** Two successful Allure checks automatically succeed on
-  stealing any item from an opponent.
+- **Alluring Hands:** Two successful Allure checks in a row by the same player
+  in the same scene automatically succeed on stealing any item from an opponent.
 - **Cutting Words:** Lower the DC of any Weapons check made using melee
   weapons by 3.
 
@@ -289,63 +288,4 @@ The system currently registers these Fantasy item packs:
 - **Fantasy Group Abilities**
 
 The **Fantasy Game Rules** and **Fantasy System Guide** journal packs are
-generated from these edition-specific Markdown sources. A Fantasy PDF has not
-been provided.
-
-## Unresolved Content Decisions
-
-The Fantasy ability and group-ability CSV files are the source for the names
-and wording above. Their content contains differences from Modern beyond
-terminology. The edition-content specification calls for mechanical
-equivalence unless a gameplay specification approves a change. These decisions
-remain open; the wording above records the Fantasy source rather than resolving
-the differences:
-
-- **Ability availability:** The Fantasy CSV does not say that Journeyman
-  replaces Apprentice or that Master replaces Journeyman. Confirm whether
-  these are mutually replacing upgrades.
-- **Lucky:** Fantasy says once per session; Modern says once per episode.
-  Confirm whether “session” and “episode” are meant to be equivalent.
-- **Inspiring:** Fantasy limits the recipient to an ally in the same scene;
-  Modern has no such limit.
-- **Duelist:** Fantasy says the same type of weapon; Modern says the same
-  weapon.
-- **Pyromancer:** Fantasy applies when explosions are involved; Modern
-  Demolitions applies when explosives are involved.
-- **Beast Whisperer and Smuggler:** These replace vehicle-related Modern
-  abilities with magical-creature and Beast Taming situations.
-- **Neckbreaker:** Fantasy requires the target to have no Mana Tokens. The
-  Modern Neck Snapper wording has no such requirement, and appears combined
-  with Leap of Faith in its CSV row.
-- **Group unlocks:** Fantasy CSV places Bardic College at d8 and Tacticus at
-  d12. The current Modern rules text gives different unlock levels to its
-  corresponding suite names; confirm that the Fantasy source values are
-  intentional.
-- **Fellowship limits:** The Fantasy CSV gives Tough and Skill Die once-per-
-  episode limits; the existing Modern rules text omits those limits.
-- **Beast Masters - Double Explosion:** Clarify what “two subsequent
-  explosions” means and how many Mana Tokens are normally gained before
-  doubling them.
-- **Bardic College:** Clarify how Cunning Action's Wits die increase works,
-  what qualifies as two successful Allure checks for Alluring Hands, and
-  confirm the explicit -3 modifier for Cutting Words.
-- **Kingsguard:** Fantasy adds a minimum group size of three, limits the
-  explosion-threshold reduction to the scene, and makes Skill Add and Don
-  Armor once per session. Confirm these are intended.
-- **Barbarian Marauders:** Overkill adds a greater-than-20 result; Destroyer
-  covers objects or structures after any action; Burninate lists different
-  targets from Modern Firestarter. Confirm these scopes.
-- **The One Ring:** Fantasy uses once per session, and its Reroll applies to a
-  natural 1 using a different skill; Modern uses once per episode and says a
-  failure. Confirm intended limits and triggers.
-- **Tacticus:** Fantasy Share the Load rerolls another player's failed roll
-  with the same skill, while Modern Tactical Command says reroll on a failure.
-  Confirm the participant, trigger, and skill restrictions.
-- **Champions of the Gods:** The CSV specifies natural-20 triggers for all
-  three abilities. Level Up! affects everyone, while the Modern wording says
-  everyone else. Confirm those differences. The existing Foundry
-  Reincarnation control is manual and does not automatically enforce a
-  natural-20 trigger.
-- **Reference material:** No Fantasy PDF was provided, and the linked Modern
-  PDF is not present at the path used by the Modern rules document. Confirm
-  the intended Fantasy full-rules reference and journal publication path.
+generated from these edition-specific Markdown sources.

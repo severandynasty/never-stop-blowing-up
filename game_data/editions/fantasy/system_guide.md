@@ -198,6 +198,10 @@ Guide** journal packs.
 4. Drag an ability onto the character sheet.
 5. The ability is added to the character's embedded items.
 
+Journeyman replaces Apprentice, and Master replaces Journeyman. Update the
+character's embedded abilities when selecting an upgrade; compendium changes
+do not automatically update existing embedded items.
+
 ### Group Abilities
 
 Fantasy group abilities unlock at the die requirements listed in the Fantasy
@@ -212,7 +216,10 @@ To use them:
 4. Coordinate use with the group and follow its written limits.
 
 Ability descriptions are content references; do not assume that every ability
-effect is automatically enforced by the Foundry system.
+effect is automatically enforced by the Foundry system. In particular, apply
+Double Explosion's post-spend token doubling and Alluring Hands' consecutive
+checks manually. The Reincarnation control is manual and does not enforce its
+natural-20 trigger.
 
 ---
 

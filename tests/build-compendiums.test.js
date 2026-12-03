@@ -134,6 +134,77 @@ describe("compendium sources", () => {
     }
   });
 
+  it("publishes the resolved ability rulings in both edition sources", () => {
+    const write = vi.spyOn(fs, "writeFileSync").mockImplementation(() => {});
+    buildAbilitiesCompendium("modern");
+    buildAbilitiesCompendium("fantasy");
+    buildJournalCompendium("modern", "gameRules");
+    buildJournalCompendium("fantasy", "gameRules");
+    const output = new Map(write.mock.calls.map(([file, content]) => [path.basename(file), content]));
+    const modern = output.get("abilities.db").split("\n").map(JSON.parse);
+    const fantasy = output.get("fantasy-abilities.db").split("\n").map(JSON.parse);
+    expect(modern.find((item) => item.name === "Leap of Faith").system.description)
+      .not.toContain("Neck Snapper");
+    expect(modern.find((item) => item.name === "Neck Snapper")).toMatchObject({
+      img: "systems/never-stop-blowing-up/assets/editions/modern/abilities/neck-snapper.svg",
+      system: { description: "Roll a Brawl Check to harmlessly incapacitate any opponent." },
+    });
+    expect(fantasy.find((item) => item.name === "Neckbreaker").system.description)
+      .toContain("does not have Mana Tokens");
+    expect(fantasy.find((item) => item.name === "Journeyman").system.description)
+      .toContain("(Replaces Apprentice)");
+    expect(fantasy.find((item) => item.name === "Master").system.description)
+      .toContain("(Replaces Journeyman)");
+
+    const modernGroups = createGroupAbilityDocuments("modern").items;
+    const fantasyGroups = createGroupAbilityDocuments("fantasy").items;
+    const effect = (items, name) => items.find((item) => item.name === name).system.description;
+    const fantasyExplosion = effect(fantasyGroups, "Beast Masters: Double Explosion");
+    expect(fantasyExplosion).toContain("two dice explode in a row during a single check");
+    expect(fantasyExplosion).toContain("whether naturally or by spending Mana Tokens");
+    expect(fantasyExplosion).toContain("after any spending needed for the second explosion");
+    expect(effect(modernGroups, "Diesel Circus: Double Explosion").replaceAll("Turbo", "Mana"))
+      .toBe(fantasyExplosion);
+    expect(effect(fantasyGroups, "Bardic College: Alluring Hands"))
+      .toContain("in a row by the same player in the same scene");
+    expect(effect(modernGroups, "The Continentals: Hot Checks").replaceAll("Hot", "Allure"))
+      .toBe(effect(fantasyGroups, "Bardic College: Alluring Hands"));
+    expect(effect(fantasyGroups, "Bardic College: Cutting Words"))
+      .toBe(effect(modernGroups, "The Continentals: Melee"));
+
+    for (const [file, terms] of [
+      ["rules-reference.db", ["Neck Snapper", "second explosion", "same player in the same scene"]],
+      ["fantasy-rules-reference.db", ["Replaces Apprentice", "Replaces Journeyman", "second explosion", "same player", "same scene"]],
+    ]) {
+      const content = JSON.parse(output.get(file)).pages[0].text.content;
+      for (const term of terms) expect(content).toContain(term);
+      expect(content).not.toContain("Unresolved Content Decisions");
+      expect(content).not.toContain("PDF");
+    }
+  });
+
+  it("keeps the affected generated content aligned with the rulings", () => {
+    const readItems = (file) => fs.readFileSync(path.resolve("packs", file), "utf8")
+      .trim().split("\n").map(JSON.parse);
+    for (const [edition, file, names] of [
+      ["modern", "group-abilities.db", ["Diesel Circus: Double Explosion", "The Continentals: Hot Checks", "The Continentals: Melee"]],
+      ["fantasy", "fantasy-group-abilities.db", ["Beast Masters: Double Explosion", "Bardic College: Alluring Hands"]],
+    ]) {
+      const source = createGroupAbilityDocuments(edition).items;
+      const generated = readItems(file);
+      for (const name of names) {
+        expect(generated.find((item) => item.system.originalName === name).system.description)
+          .toBe(source.find((item) => item.name === name).system.description);
+      }
+    }
+    expect(readItems("abilities.db").find((item) => item.name === "Neck Snapper").img)
+      .toContain("/modern/abilities/neck-snapper.svg");
+    const fantasyRules = JSON.parse(fs.readFileSync(path.resolve("packs", "fantasy-rules-reference.db"), "utf8"))
+      .pages[0].text.content;
+    expect(fantasyRules).not.toContain("Unresolved Content Decisions");
+    expect(fantasyRules).toContain("after any spending needed for the second explosion");
+  });
+
   describe("compendium manifest", () => {
     it("registers distinct Modern and Fantasy packs with existing files", () => {
       const manifest = JSON.parse(fs.readFileSync("system.json", "utf8"));

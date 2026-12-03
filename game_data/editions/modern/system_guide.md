@@ -189,6 +189,10 @@ The system includes several compendiums with pre-built content:
 4. Drag desired abilities to your character sheet
 5. Abilities appear in the "Abilities" section
 
+Studied replaces Trained, and Mastery replaces Studied. Update embedded
+abilities when choosing an upgrade; compendium changes do not automatically
+update existing embedded items.
+
 ### Group Abilities
 
 Team-based abilities unlock as your group advances, all members of the party must have at least one skill die at the required level in order for the group to purchase an ability.
@@ -200,6 +204,9 @@ Team-based abilities unlock as your group advances, all members of the party mus
 2. GM or players drag abilities from Modern Group Abilities compendium
 3. Abilities can be shared among team members
 4. Coordinate usage during play
+
+Apply Double Explosion's post-spend token doubling and the Continentals' Hot
+Checks requirement manually; the system does not automatically enforce them.
 
 ---
 

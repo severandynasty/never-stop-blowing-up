@@ -12,6 +12,7 @@ See:
 
 - edition-architecture.md
 - edition-terminology.md
+- edition-ability-rulings.md
 - injury-adjusted-token-cost.md
 
 ## Editions

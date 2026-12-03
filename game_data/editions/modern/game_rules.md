@@ -2,11 +2,6 @@
 
 Welcome to Never Stop Blowing Up, the explosive tabletop RPG where action never stops!
 
-## Quick Access
-
-The full-rulebook PDF is not included in this repository. This document and
-the Modern Game Rules journal pack are the available rules reference.
-
 # How to Play
 
 ## Starting the Game
@@ -123,6 +118,7 @@ At the end of each session, players may use remaining **Turbo Tokens** to purcha
 - **🍀 Lucky:** Spend 2 Turbo Tokens to reroll any check *(Once Per Episode)*
 - **🥋 Martial Artist:** Spend a Turbo Token to force an enemy to resist your Brawl with Wits instead of Tough
 - **😠 Menacing:** Use Brawl instead of Hot when intimidating an NPC
+- **Neck Snapper:** Roll a Brawl Check to harmlessly incapacitate any opponent.
 - **🧘 Nerves of Steel:** Spend a Turbo Token to treat a snap decision as a Prepared Action
 - **🎭 Poker Face:** When attempting to conceal the truth, use Tough instead of Hot
 - **🎒 Prepared:** Spend 2 Turbo Tokens to just happen to have one commonplace item with you *(GM's Discretion)*
@@ -153,16 +149,16 @@ New ‘group suites’ of abilities are unlocked for purchase once all players r
   - **Item:** When in a new location, produce a single useful item.
   - **Tech:** Once per episode, add your Tech Die to a Sneak Die.
 - **👨‍👩‍👧‍👦 La Familia (d6):** Family bonds and mutual support
-  - **Skill Die:** Lend a teammate a skill die.
+  - **Skill Die:** (Once Per Episode) Lend a teammate a skill die.
   - **Tokens:** Spend tokens for other people at a 1:1 exchange rate.
-  - **Tough:** Roll Tough on someone else's behalf.
+  - **Tough:** (Once Per Episode) Roll Tough on someone else's behalf.
 - **🏍️ Diesel Circus (d8):** Vehicle-based mayhem and stunts
-  - **Double Explosion:** Doubles your amount of tokens.
+  - **Double Explosion:** When two dice explode in a row during a single check, whether naturally or by spending Turbo Tokens, double the Turbo Tokens you have after any spending needed for the second explosion.
   - **Drive Check:** On a successful Drive Check, make another skill check.
   - **Injury Advantage:** Roll twice on the first roll after an injury.
 - **🎩 The Continentals (d8):** Sophisticated espionage
-  - **Hot Checks:** Two successful Hot Checks auto-succeeds on stealing from an opponent.
-  - **Melee:** Lower the DC of a Weapons Checks using melee weapons.
+  - **Hot Checks:** Two successful Hot Checks in a row by the same player in the same scene automatically succeed on stealing any item from an opponent.
+  - **Melee:** Lower the DC of any Weapons Check made using melee weapons by 3.
   - **Wits:** Turbo Tokens for Wits help increase the die type.
 - **🎯 Alpha Squad (d10):** Elite team operations
   - **Group Explosion:** In a scene where everyone uses a different skill, reduce the range to Blow Up by 1.
