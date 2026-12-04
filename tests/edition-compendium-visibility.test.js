@@ -26,6 +26,22 @@ function makePack(collection) {
   };
 }
 
+function makeParent(children) {
+  const parent = {
+    children,
+    ownerDocument: { createComment: () => ({}) },
+    replaceChild(replacement, child) {
+      const index = this.children.indexOf(child);
+      if (index < 0) throw new Error("Child not found");
+      this.children[index] = replacement;
+      child.parentElement = null;
+      replacement.parentElement = this;
+    },
+  };
+  for (const child of children) child.parentElement = parent;
+  return parent;
+}
+
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -98,6 +114,35 @@ describe("edition compendium availability", () => {
 
     expect(modernPack.remove).toHaveBeenCalledOnce();
     expect(fantasyPack.remove).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["modern", "abilities", "group-abilities", "modern-guides"],
+    ["fantasy", "fantasy-abilities", "fantasy-group-abilities", "fantasy-guides"],
+  ])("orders %s packs within their existing sibling slots", (edition, abilities, groups, guides) => {
+    const player = makePack(`${SYSTEM_ID}.${abilities}`);
+    const group = makePack(`${SYSTEM_ID}.${groups}`);
+    const guide = makePack(`${SYSTEM_ID}.${guides}`);
+    const other = makePack("another-system.items");
+    const folder = { name: "unrelated folder" };
+    const parent = makeParent([guide, other, group, folder, player]);
+
+    filterEditionCompendia(makeDirectory([guide, other, group, player]), edition);
+
+    expect(parent.children).toEqual([player, other, group, folder, guide]);
+  });
+
+  it("does not move packs between compendium folders", () => {
+    const player = makePack(`${SYSTEM_ID}.abilities`);
+    const group = makePack(`${SYSTEM_ID}.group-abilities`);
+    const guide = makePack(`${SYSTEM_ID}.modern-guides`);
+    const first = makeParent([guide, player]);
+    const second = makeParent([group]);
+
+    filterEditionCompendia(makeDirectory([guide, player, group]), "modern");
+
+    expect(first.children).toEqual([player, guide]);
+    expect(second.children).toEqual([group]);
   });
 
   it("defaults only unspecified group pack sorting to manual", async () => {

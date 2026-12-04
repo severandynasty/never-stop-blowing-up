@@ -22,7 +22,9 @@ export function getEditionPackNames(edition) {
 }
 
 export function filterEditionCompendia(html, edition) {
-  const availablePacks = new Set(getEditionPackNames(edition));
+  const packNames = getEditionPackNames(edition);
+  const availablePacks = new Set(packNames);
+  const siblings = new Map();
   let hiddenCount = 0;
 
   html.find("[data-pack]").each((_index, element) => {
@@ -30,8 +32,25 @@ export function filterEditionCompendia(html, edition) {
     if (packName && !availablePacks.has(packName)) {
       element.remove();
       hiddenCount += 1;
+    } else if (packName && element.parentElement) {
+      const entries = siblings.get(element.parentElement) ?? [];
+      entries.push({ element, order: packNames.indexOf(packName) });
+      siblings.set(element.parentElement, entries);
     }
   });
+
+  for (const [parent, entries] of siblings) {
+    if (entries.length < 2) continue;
+    const placeholders = entries.map(({ element }) => {
+      const placeholder = parent.ownerDocument.createComment("nsbu-pack-order");
+      parent.replaceChild(placeholder, element);
+      return placeholder;
+    });
+    entries.sort((a, b) => a.order - b.order);
+    for (const [index, placeholder] of placeholders.entries()) {
+      parent.replaceChild(entries[index].element, placeholder);
+    }
+  }
 
   return hiddenCount;
 }

@@ -108,6 +108,13 @@ After selection, expose only the matching edition's three packs:
 | Modern | `abilities`, `group-abilities` | `modern-guides` |
 | Fantasy | `fantasy-abilities`, `fantasy-group-abilities` | `fantasy-guides` |
 
+Within each Compendium Directory folder, display the selected edition's system
+packs in this fixed order: Player Abilities, Group Abilities, Guides. Keep
+other packs and folders in their Foundry-determined positions. Foundry's
+alphabetical and manual sorting controls continue to affect other entries, but
+do not override this system-pack order. Do not move packs between folders or
+write sorting settings to enforce it.
+
 Unselected packs must not appear in the Compendium Directory or in any
 system-provided browse, search, open, drag, or import workflow. All
 system-provided pack choices must use an edition-specific allow-list derived
