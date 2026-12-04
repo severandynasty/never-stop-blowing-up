@@ -2561,7 +2561,7 @@ Hooks.once('setup', async function() {
     const pack = game.packs.get(fullPackName);
     
     if (pack) {
-      console.log(`✓ ${pack.metadata.label} (${fullPackName})`);
+      console.log(`✓ ${pack.title} (${fullPackName})`);
       
       if (packName === 'abilities') {
         pack.getDocuments().then(docs => {

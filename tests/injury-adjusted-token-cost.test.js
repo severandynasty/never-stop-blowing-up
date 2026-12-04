@@ -108,6 +108,28 @@ function loadActorSheet(sheetClass, edition) {
   return { runtime, actor, sheet, listeners };
 }
 
+describe("system setup", () => {
+  it("registers sheets when compendiums expose their title without legacy metadata", async () => {
+    const { context, hooks } = loadRuntime();
+    const registerActorSheet = vi.fn();
+    const registerItemSheet = vi.fn();
+    const packs = new Map(
+      ["abilities", "group-abilities", "modern-guides"].map((name) => [
+        `never-stop-blowing-up.${name}`,
+        { title: name, getDocuments: vi.fn().mockResolvedValue([]) },
+      ]),
+    );
+    context.game = { packs, system: { packs: new Map() } };
+    context.Actors = { registerSheet: registerActorSheet };
+    context.Items = { registerSheet: registerItemSheet };
+
+    await hooks.get("setup")();
+
+    expect(registerActorSheet).toHaveBeenCalledTimes(2);
+    expect(registerItemSheet).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("roll button presentation", () => {
   it.each([
     [0, "Accept Roll (Total: 3)", "var(--nsbu-roll-accept)"],

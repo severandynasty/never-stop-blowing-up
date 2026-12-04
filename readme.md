@@ -170,7 +170,9 @@ Currently targeted for:
 Foundry VTT v12.343
 ```
 
-Future compatibility work is planned for Foundry V14.
+Foundry V14 compatibility is under development. The manifest permits V14 for
+testing, but V14 has not yet been verified and should not be used for live
+games with this system.
 
 ---
 

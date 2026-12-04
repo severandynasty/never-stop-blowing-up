@@ -66,7 +66,7 @@
   "compatibility": {
     "minimum": "12",
     "verified": "12.343",
-    "maximum": "12"
+    "maximum": "14"
   },
   "relationships": {
     "systems": [],
