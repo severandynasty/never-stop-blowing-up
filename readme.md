@@ -191,6 +191,8 @@ details and known limitations.
 
 Blake Keller
 
+Note: This game system was developed using AI coding tools and includes AI-generated artwork.
+
 ---
 
 ## License
