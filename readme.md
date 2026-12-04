@@ -170,10 +170,6 @@ Verified against:
 Foundry VTT v13.351
 ```
 
-The manifest retains its minimum of V12 and maximum of V14. V12 was not
-retested as part of the V13 release verification. V14 is permitted by the
-manifest but is not verified or supported for this release.
-
 See [V13.351 release notes](docs/release-notes-v13.351.md) for validation
 details and known limitations.
 
