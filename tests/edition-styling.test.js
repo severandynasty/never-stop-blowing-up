@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 function selection(elements) {
   return {
     length: elements.length,
+    jquery: "test",
     attr(name, value) {
       elements.forEach((element) => { element[name] = value; });
       return this;
@@ -179,6 +180,24 @@ describe("edition styling infrastructure", () => {
     expect(unselected).toEqual({ "data-nsbu-journal": "" });
   });
 
+  it.each(["JournalEntrySheet", "JournalEntryPageSheet"])("marks V13 %s elements only for system journals", async (sheet) => {
+    const { hooks } = await initializeRuntime("fantasy");
+    const render = hooks.get(`render${sheet}`)[0];
+    const journal = { documentName: "JournalEntry", pack: "never-stop-blowing-up.fantasy-guides" };
+    const document = sheet === "JournalEntrySheet"
+      ? journal
+      : { documentName: "JournalEntryPage", parent: journal };
+    const element = {};
+    const unrelated = {};
+    vi.stubGlobal("$", (value) => selection([value]));
+
+    render({ document, element });
+    render({ document: { documentName: "JournalEntry", pack: "other.journal" }, element: unrelated });
+
+    expect(element).toEqual({ "data-nsbu-journal": "", "data-nsbu-edition": "fantasy" });
+    expect(unrelated).toEqual({});
+  });
+
   it.each(["modern", "fantasy"])("marks rendered roll cards in %s without changing chat content", async (edition) => {
     const { hooks, setting } = await initializeRuntime(edition);
     const stylingHook = hooks.get("renderChatMessage").at(-1);
@@ -262,6 +281,44 @@ describe("edition styling infrastructure", () => {
     expect(queued.attributes["data-nsbu-edition"]).toBe(edition);
     expect(unrelated.attributes).toEqual({});
     expect(unrelated.classList.add).not.toHaveBeenCalled();
+  });
+
+  it("marks immediate and queued V13 notifications without styling unrelated notifications", async () => {
+    await initializeRuntime("fantasy");
+    let onMutation;
+    vi.stubGlobal("MutationObserver", class {
+      constructor(callback) { onMutation = callback; }
+      observe() {}
+      disconnect() {}
+    });
+    const elements = new Map();
+    const container = { querySelector: (selector) => elements.get(selector) };
+    vi.stubGlobal("document", { getElementById: () => container });
+    const makeElement = () => ({
+      attributes: {},
+      setAttribute(name, value) { this.attributes[name] = value; },
+      classList: { add: vi.fn() },
+    });
+    const immediate = makeElement();
+    const queued = makeElement();
+    const unrelated = makeElement();
+    elements.set('[data-id="1"]', immediate);
+    elements.set('[data-id="3"]', unrelated);
+    const queuedResult = { id: 2 };
+    vi.stubGlobal("ui", { notifications: {
+      info: vi.fn(() => ({ id: 1 })),
+      warn: vi.fn(() => queuedResult),
+      has: vi.fn((id) => id === 2),
+    } });
+    const { nsbuNotifications } = await import("../scripts/edition/edition-styling.js");
+    nsbuNotifications.info("Ready");
+    expect(nsbuNotifications.warn("Warning")).toBe(queuedResult);
+    expect(immediate.attributes["data-nsbu-edition"]).toBe("fantasy");
+    expect(queued.attributes).toEqual({});
+    elements.set('[data-id="2"]', queued);
+    onMutation();
+    expect(queued.attributes["data-nsbu-edition"]).toBe("fantasy");
+    expect(unrelated.attributes).toEqual({});
   });
 
   it("leaves notifications unmarked when no edition is selected", async () => {

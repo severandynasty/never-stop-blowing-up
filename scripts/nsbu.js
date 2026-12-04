@@ -21,6 +21,14 @@ function getEditionTrackRestartLabel() {
   return getTrackRestartLabel(getSelectedEdition());
 }
 
+function getRollVisibility(message) {
+  return {
+    user: message.user.id,
+    whisper: Array.from(message.whisper),
+    blind: message.blind,
+  };
+}
+
 function getInjuryStatusLevel(value) {
   if (value == null) return 0;
   if (typeof value === "string" && /^[0-3]$/.test(value)) return Number(value);
@@ -330,6 +338,12 @@ Hooks.once('ready', async function() {
     // Calculate new die result
     const newDieResult = dieValue + tokensToAdd;
     const dieSteps = [4, 6, 8, 10, 12, 20];
+    const sourceMessage = game.messages.get($(this).closest('.message').data('message-id'));
+    if (newDieResult >= currentDie && !sourceMessage) {
+      $button.removeClass('processing').prop('disabled', false);
+      nsbuNotifications.error("Cannot continue this roll because its chat message was not found.");
+      return;
+    }
     
     // Calculate new cumulative total including these tokens
     const tokensOnlyTotal = cumulativeTotal - dieValue; // Remove the current die from cumulative
@@ -380,7 +394,7 @@ Hooks.once('ready', async function() {
         debugLog(`💥 DEBUG: Calling createInteractiveDiceRoll for upgraded d${newDie}, sequenceId: ${rollSequenceId}`);
         
         // Create a completely new roll for the next die instead of continuing in same message
-        await createInteractiveDiceRoll(actor, stat, newDie, newCumulativeTotal, rollSequenceId);
+        await createInteractiveDiceRoll(actor, stat, newDie, newCumulativeTotal, rollSequenceId, getRollVisibility(sourceMessage));
       } else {
         // Already at maximum die (d20) - update chat message for all players
         const messageElement = $(this).closest('.message');
@@ -735,6 +749,12 @@ Hooks.once('ready', async function() {
       // Calculate new die result
       const newDieResult = dieValue + tokensToAdd;
       const dieSteps = [4, 6, 8, 10, 12, 20];
+      const sourceMessage = game.messages.get($(this).closest('.message').data('message-id'));
+      if (newDieResult >= currentDie && !sourceMessage) {
+        $button.prop('disabled', false).removeClass('processing');
+        nsbuNotifications.error("Cannot continue this roll because its chat message was not found.");
+        return;
+      }
       
       // Calculate new cumulative total including these tokens
       const tokensOnlyTotal = cumulativeTotal - dieValue;
@@ -787,7 +807,7 @@ Hooks.once('ready', async function() {
           debugLog(`💥 DEBUG: Calling createInteractiveDiceRoll for upgraded d${newDie}, sequenceId: ${rollSequenceId}`);
           
           // Create a completely new roll for the next die
-          await createInteractiveDiceRoll(actor, stat, newDie, newCumulativeTotal, rollSequenceId);
+          await createInteractiveDiceRoll(actor, stat, newDie, newCumulativeTotal, rollSequenceId, getRollVisibility(sourceMessage));
         } else {
           // At maximum die (d20) - check setting for continued blow-ups
           const d20BlowUpSetting = game.settings.get("never-stop-blowing-up", "d20BlowUpDie");
@@ -883,12 +903,11 @@ Hooks.once('ready', async function() {
             `;
 
             const d100ChatData = {
-              user: game.user.id,
+              ...getRollVisibility(sourceMessage),
               speaker: ChatMessage.getSpeaker({ actor }),
               flavor: `${getRollStatLabel(stat)} D100 Continued Roll`,
               content: d100Content,
               rolls: [d100Roll],
-              rollMode: game.settings.get("core", "rollMode"),
               sound: CONFIG.sounds.dice
             };
 
@@ -983,12 +1002,11 @@ Hooks.once('ready', async function() {
             `;
 
             const d20ChatData = {
-              user: game.user.id,
+              ...getRollVisibility(sourceMessage),
               speaker: ChatMessage.getSpeaker({ actor }),
               flavor: `${getRollStatLabel(stat)} D20 Continued Roll`,
               content: d20Content,
               rolls: [d20Roll],
-              rollMode: game.settings.get("core", "rollMode"),
               sound: CONFIG.sounds.dice
             };
 
@@ -1163,7 +1181,7 @@ function hasTrackRestart(actor, stat) {
 }
 
 // Helper function to create interactive dice roll
-async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal = 0, rollSequenceId = null) {
+async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal = 0, rollSequenceId = null, visibility = null) {
   debugLog('🎲🎲🎲 DEBUG: createInteractiveDiceRoll ENTRY POINT', {
     actorName: actor?.name,
     actorId: actor?.id,
@@ -1259,6 +1277,11 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
   
   debugLog(`🎲 DEBUG: createInteractiveDiceRoll called - actor: ${actor.name}, stat: ${stat}, statValue: ${statValue}, cumulativeTotal: ${cumulativeTotal}, sequenceId: ${rollSequenceId}`);
   
+  if (!visibility) {
+    visibility = { user: game.user.id };
+    ChatMessage.applyRollMode(visibility, game.settings.get("core", "rollMode"));
+  }
+
   const dieSteps = [4, 6, 8, 10, 12, 20];
   let dieIdx = dieSteps.indexOf(statValue);
   if (dieIdx === -1) {
@@ -1325,11 +1348,11 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
     `;
     
     const chatData = {
-      user: game.user.id,
+      ...visibility,
       speaker: ChatMessage.getSpeaker({ actor }),
       flavor: `${getRollStatLabel(stat)} Natural Blow-up!`,
       content: content,
-      rollMode: game.settings.get("core", "rollMode"),
+      rolls: [roll],
       sound: null
     };
     
@@ -1349,7 +1372,7 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
       debugLog(`🎯 DEBUG: Stat upgraded, calling createInteractiveDiceRoll recursively for d${newDie}, sequenceId: ${rollSequenceId}`);
       
       // Create a new roll for the upgraded stat (recursive call)
-      await createInteractiveDiceRoll(actor, stat, newDie, newCumulativeTotal, rollSequenceId);
+      await createInteractiveDiceRoll(actor, stat, newDie, newCumulativeTotal, rollSequenceId, visibility);
     } else {
       // At maximum die (d20) - check setting for continued blow-ups
       const d20BlowUpSetting = game.settings.get("never-stop-blowing-up", "d20BlowUpDie");
@@ -1422,12 +1445,11 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
         `;
 
         const d100ChatData = {
-          user: game.user.id,
+          ...visibility,
           speaker: ChatMessage.getSpeaker({ actor }),
           flavor: `${getRollStatLabel(stat)} D100 Continued Roll`,
           content: d100Content,
           rolls: [d100Roll],
-          rollMode: game.settings.get("core", "rollMode"),
           sound: CONFIG.sounds.dice
         };
 
@@ -1503,12 +1525,11 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
         `;
 
         const d20ChatData = {
-          user: game.user.id,
+          ...visibility,
           speaker: ChatMessage.getSpeaker({ actor }),
           flavor: `${getRollStatLabel(stat)} D20 Continued Roll`,
           content: d20Content,
           rolls: [d20Roll],
-          rollMode: game.settings.get("core", "rollMode"),
           sound: CONFIG.sounds.dice
         };
 
@@ -1577,12 +1598,11 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
     `;
     
     const chatData = {
-      user: game.user.id,
+      ...visibility,
       speaker: ChatMessage.getSpeaker({ actor }),
       flavor: `${getRollStatLabel(stat)} Roll`,
       content: content,
       rolls: [roll],
-      rollMode: game.settings.get("core", "rollMode"),
       sound: CONFIG.sounds.dice
     };
     

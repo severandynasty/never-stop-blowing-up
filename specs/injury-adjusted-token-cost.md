@@ -56,6 +56,11 @@ The generated interactive roll controls use `.combined-roll-btn`. On click:
 
 The calculation reads the actor's current fields at the click; the code does not perform an atomic compare-and-update across clients. If a later stat or chat update fails, the preceding Token update is not rolled back by this handler.
 
+When a roll blows up, its continuation retains the source chat message's author,
+whisper recipients, and blind state, even if a client's selected roll mode changes.
+If the source message is missing, a token-funded blow-up reports an error before
+spending Tokens.
+
 ## Roll-control limits
 
 - **Plus:** `current = parseInt(input.value) || 0`, `maxAvailable = parseInt(input.max) || 0`, and `needed = currentDie - dieValue`. The effective maximum is `Math.min(maxAvailable, needed, maxAffordableTokens)`, using current actor data. The value increments only when `current < effectiveMax`.

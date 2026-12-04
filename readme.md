@@ -164,15 +164,18 @@ End users install prebuilt compendium content through the system package and do 
 
 ## Supported Version
 
-Currently targeted for:
+Verified against:
 
 ```text
-Foundry VTT v12.343
+Foundry VTT v13.351
 ```
 
-Foundry V14 compatibility is under development. The manifest permits V14 for
-testing, but V14 has not yet been verified and should not be used for live
-games with this system.
+The manifest retains its minimum of V12 and maximum of V14. V12 was not
+retested as part of the V13 release verification. V14 is permitted by the
+manifest but is not verified or supported for this release.
+
+See [V13.351 release notes](docs/release-notes-v13.351.md) for validation
+details and known limitations.
 
 ---
 
