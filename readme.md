@@ -184,6 +184,7 @@ details and known limitations.
 ### Original Game Design
 
 *Never Stop Blowing Up* created by Dimension 20.
+
 *Never Stop Fireballing* fantasy edition concept, rule modifications, and ability updates by GM Troy.
 
 ### Foundry System Development
