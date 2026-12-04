@@ -219,7 +219,7 @@ A band whose bond with beasts carries into the dangers of an adventure.
 
 A fellowship of performers and scholars who turn words and wit to advantage.
 
-- **Cunning Action:** Mana Tokens spent for Wits also increase the die type.
+- **Cunning Action:** When another player makes an Antics check, you may spend a mana token to roll your Antics or Wits and add that number to the result.
 - **Alluring Hands:** Two successful Allure checks in a row by the same player
   in the same scene automatically succeed on stealing any item from an opponent.
 - **Cutting Words:** Lower the DC of any Weapons check made using melee

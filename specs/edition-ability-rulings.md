@@ -28,8 +28,9 @@ automation to the Foundry system.
   same player in the same scene. The corresponding Modern Hot Checks uses the
   same requirement. Cutting Words and the corresponding Modern Melee reduce
   the DC by 3.
-- Cunning Action's Wits wording remains as written; no further die increase
-  interpretation is specified.
+- Cunning Action lets a player spend a mana token to roll Antics or Wits and
+  add the result to another player's Antics check. This intentionally differs
+  from the Modern Continentals' Wits ability.
 - The Fantasy Kingsguard, Barbarian Marauders, The One Ring, Tacticus, and
   Champions of the Gods effects and limits in the CSV are intentionally
   different from their Modern counterparts.

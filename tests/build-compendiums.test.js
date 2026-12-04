@@ -158,6 +158,9 @@ describe("compendium sources", () => {
       .toBe(effect(fantasyGroups, "Bardic College: Alluring Hands"));
     expect(effect(fantasyGroups, "Bardic College: Cutting Words"))
       .toBe(effect(modernGroups, "The Continentals: Melee"));
+    const cunningAction = "When another player makes an Antics check, you may spend a mana token to roll your Antics or Wits and add that number to the result.";
+    expect(effect(fantasyGroups, "Bardic College: Cunning Action")).toBe(cunningAction);
+    expect(fantasyRules).toContain(cunningAction);
 
     for (const [content, terms] of [
       [modernRules, ["Neck Snapper", "second explosion", "same player in the same scene"]],
@@ -174,7 +177,7 @@ describe("compendium sources", () => {
       .trim().split("\n").map(JSON.parse);
     for (const [edition, file, names] of [
       ["modern", "group-abilities.db", ["Diesel Circus: Double Explosion", "The Continentals: Hot Checks", "The Continentals: Melee"]],
-      ["fantasy", "fantasy-group-abilities.db", ["Beast Masters: Double Explosion", "Bardic College: Alluring Hands"]],
+      ["fantasy", "fantasy-group-abilities.db", ["Beast Masters: Double Explosion", "Bardic College: Alluring Hands", "Bardic College: Cunning Action"]],
     ]) {
       const source = createGroupAbilityDocuments(edition).items;
       const generated = readItems(file);
