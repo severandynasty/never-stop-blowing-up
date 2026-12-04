@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="leather" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#45342b"/>
+      <stop offset="1" stop-color="#1b1819"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="7" fill="url(#leather)" stroke="#d4b16a" stroke-width="1.5"/>
+  <path d="M7 15V8h7M49 8h7v7M7 49v7h7M49 56h7v-7" fill="none" stroke="#d4b16a" stroke-width="1" opacity=".65"/>
+  <g transform="translate(9 9) scale(1.7)" fill="none" stroke="#f2e6ce" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 5C9 3 6 3 3 4v14c3-1 6-1 9 1m0-14c3-2 6-2 9-1v14c-3-1-6-1-9 1V5Z"/><path d="M5 7h3M5 10h3M16 7h3M16 10h3"/>
+  </g>
+  <circle cx="48" cy="48" r="10.5" fill="#211b1a" stroke="#d4b16a" stroke-width="1.5"/>
+  <g transform="translate(40.2 40.2) scale(.65)" fill="none" stroke="#8ccad3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m12 2 8 5v10l-8 5-8-5V7l8-5Zm0 0v10m8-5-8 5-8-5m8 5v10"/><circle cx="16" cy="13" r=".7"/>
+  </g>
+</svg>

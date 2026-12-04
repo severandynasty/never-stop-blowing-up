@@ -5,8 +5,11 @@
   "main": "scripts/nsbu.js",
   "scripts": {
     "build-compendiums": "node scripts/build-compendiums.js",
+    "build-group-compendiums": "node scripts/build-compendiums.js --groups-only",
+    "build-guides": "node scripts/build-compendiums.js --guides-only",
     "build": "npm run build-compendiums",
-    "rebuild": "npm run build"
+    "rebuild": "npm run build",
+    "test": "vitest run"
   },
   "keywords": ["foundry", "vtt", "rpg", "tabletop", "ttrpg"],
   "author": "Blake Keller",
@@ -14,7 +17,11 @@
   "dependencies": {
     "uuid": "^9.0.0"
   },
-  "devDependencies": {},
+  "devDependencies": {
+    "@foundryvtt/foundryvtt-cli": "^3.0.5",
+    "marked": "^12.0.2",
+    "vitest": "^3.2.4"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/severandynasty/never-stop-blowing-up.git"

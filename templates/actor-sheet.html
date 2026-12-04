@@ -38,7 +38,7 @@
     <div class="nsbu-stats-grid">
       <div class="stats-row">
         <div style="display: flex; flex-direction: column; align-items: center;">
-          <label>Weapons</label>
+          <label>{{editionStatLabel "weapons"}}</label>
           <div style="display: flex; flex-direction: row; align-items: center; gap: 0.25em;">
             <button type="button" class="stat-decrease" data-stat="weapons" style="width:1.5em;">-</button>
             <button type="button" class="stat-roll" data-stat="weapons" style="min-width:2.5em;">
@@ -68,12 +68,12 @@
           <div class="track-restart-toggle edit-controlled" style="display: none; margin-top: 2px;">
             <label style="font-size: 0.7em; display: flex; align-items: center; gap: 2px; cursor: pointer;">
               <input type="checkbox" name="system.trackRestart.weapons" {{#if system.trackRestart.weapons}}checked{{/if}} style="width: 12px; height: 12px;" class="track-restart-checkbox" data-stat="weapons"/>
-              <span style="color: #00bcd4;">🔄 Track Restart</span>
+              <span style="color: var(--nsbu-restart-text);">🔄 {{editionTrackRestartLabel}}</span>
             </label>
           </div>
         </div>
         <div style="display: flex; flex-direction: column; align-items: center;">
-          <label>Brawl</label>
+          <label>{{editionStatLabel "brawl"}}</label>
           <div style="display: flex; flex-direction: row; align-items: center; gap: 0.25em;">
             <button type="button" class="stat-decrease" data-stat="brawl" style="width:1.5em;">-</button>
             <button type="button" class="stat-roll" data-stat="brawl" style="min-width:2.5em;">
@@ -103,12 +103,12 @@
           <div class="track-restart-toggle edit-controlled" style="display: none; margin-top: 2px;">
             <label style="font-size: 0.7em; display: flex; align-items: center; gap: 2px; cursor: pointer;">
               <input type="checkbox" name="system.trackRestart.brawl" {{#if system.trackRestart.brawl}}checked{{/if}} style="width: 12px; height: 12px;" class="track-restart-checkbox" data-stat="brawl"/>
-              <span style="color: #00bcd4;">🔄 Track Restart</span>
+              <span style="color: var(--nsbu-restart-text);">🔄 {{editionTrackRestartLabel}}</span>
             </label>
           </div>
         </div>
         <div style="display: flex; flex-direction: column; align-items: center;">
-          <label>Hot</label>
+          <label>{{editionStatLabel "hot"}}</label>
           <div style="display: flex; flex-direction: row; align-items: center; gap: 0.25em;">
             <button type="button" class="stat-decrease" data-stat="hot" style="width:1.5em;">-</button>
             <button type="button" class="stat-roll" data-stat="hot" style="min-width:2.5em;">
@@ -138,14 +138,14 @@
           <div class="track-restart-toggle edit-controlled" style="display: none; margin-top: 2px;">
             <label style="font-size: 0.7em; display: flex; align-items: center; gap: 2px; cursor: pointer;">
               <input type="checkbox" name="system.trackRestart.hot" {{#if system.trackRestart.hot}}checked{{/if}} style="width: 12px; height: 12px;" class="track-restart-checkbox" data-stat="hot"/>
-              <span style="color: #00bcd4;">🔄 Track Restart</span>
+              <span style="color: var(--nsbu-restart-text);">🔄 {{editionTrackRestartLabel}}</span>
             </label>
           </div>
         </div>
       </div>
       <div class="stats-row">
         <div style="display: flex; flex-direction: column; align-items: center;">
-          <label>Drive</label>
+          <label>{{editionStatLabel "drive"}}</label>
           <div style="display: flex; flex-direction: row; align-items: center; gap: 0.25em;">
             <button type="button" class="stat-decrease" data-stat="drive" style="width:1.5em;">-</button>
             <button type="button" class="stat-roll" data-stat="drive" style="min-width:2.5em;">
@@ -175,12 +175,12 @@
           <div class="track-restart-toggle edit-controlled" style="display: none; margin-top: 2px;">
             <label style="font-size: 0.7em; display: flex; align-items: center; gap: 2px; cursor: pointer;">
               <input type="checkbox" name="system.trackRestart.drive" {{#if system.trackRestart.drive}}checked{{/if}} style="width: 12px; height: 12px;" class="track-restart-checkbox" data-stat="drive"/>
-              <span style="color: #00bcd4;">🔄 Track Restart</span>
+              <span style="color: var(--nsbu-restart-text);">🔄 {{editionTrackRestartLabel}}</span>
             </label>
           </div>
         </div>
         <div style="display: flex; flex-direction: column; align-items: center;">
-          <label>Stunts</label>
+          <label>{{editionStatLabel "stunts"}}</label>
           <div style="display: flex; flex-direction: row; align-items: center; gap: 0.25em;">
             <button type="button" class="stat-decrease" data-stat="stunts" style="width:1.5em;">-</button>
             <button type="button" class="stat-roll" data-stat="stunts" style="min-width:2.5em;">
@@ -220,12 +220,12 @@
           <div class="track-restart-toggle edit-controlled" style="display: none; margin-top: 2px;">
             <label style="font-size: 0.7em; display: flex; align-items: center; gap: 2px; cursor: pointer;">
               <input type="checkbox" name="system.trackRestart.stunts" {{#if system.trackRestart.stunts}}checked{{/if}} style="width: 12px; height: 12px;" class="track-restart-checkbox" data-stat="stunts"/>
-              <span style="color: #00bcd4;">🔄 Track Restart</span>
+              <span style="color: var(--nsbu-restart-text);">🔄 {{editionTrackRestartLabel}}</span>
             </label>
           </div>
         </div>
         <div style="display: flex; flex-direction: column; align-items: center;">
-          <label>Wits</label>
+          <label>{{editionStatLabel "wits"}}</label>
           <div style="display: flex; flex-direction: row; align-items: center; gap: 0.25em;">
             <button type="button" class="stat-decrease" data-stat="wits" style="width:1.5em;">-</button>
             <button type="button" class="stat-roll" data-stat="wits" style="min-width:2.5em;">
@@ -265,14 +265,14 @@
           <div class="track-restart-toggle edit-controlled" style="display: none; margin-top: 2px;">
             <label style="font-size: 0.7em; display: flex; align-items: center; gap: 2px; cursor: pointer;">
               <input type="checkbox" name="system.trackRestart.wits" {{#if system.trackRestart.wits}}checked{{/if}} style="width: 12px; height: 12px;" class="track-restart-checkbox" data-stat="wits"/>
-              <span style="color: #00bcd4;">🔄 Track Restart</span>
+              <span style="color: var(--nsbu-restart-text);">🔄 {{editionTrackRestartLabel}}</span>
             </label>
           </div>
         </div>
       </div>
       <div class="stats-row">
         <div style="display: flex; flex-direction: column; align-items: center;">
-          <label>Tech</label>
+          <label>{{editionStatLabel "tech"}}</label>
           <div style="display: flex; flex-direction: row; align-items: center; gap: 0.25em;">
             <button type="button" class="stat-decrease" data-stat="tech" style="width:1.5em;">-</button>
             <button type="button" class="stat-roll" data-stat="tech" style="min-width:2.5em;">
@@ -302,12 +302,12 @@
           <div class="track-restart-toggle edit-controlled" style="display: none; margin-top: 2px;">
             <label style="font-size: 0.7em; display: flex; align-items: center; gap: 2px; cursor: pointer;">
               <input type="checkbox" name="system.trackRestart.tech" {{#if system.trackRestart.tech}}checked{{/if}} style="width: 12px; height: 12px;" class="track-restart-checkbox" data-stat="tech"/>
-              <span style="color: #00bcd4;">🔄 Track Restart</span>
+              <span style="color: var(--nsbu-restart-text);">🔄 {{editionTrackRestartLabel}}</span>
             </label>
           </div>
         </div>
         <div style="display: flex; flex-direction: column; align-items: center;">
-          <label>Tough</label>
+          <label>{{editionStatLabel "tough"}}</label>
           <div style="display: flex; flex-direction: row; align-items: center; gap: 0.25em;">
             <button type="button" class="stat-decrease" data-stat="tough" style="width:1.5em;">-</button>
             <button type="button" class="stat-roll" data-stat="tough" style="min-width:2.5em;">
@@ -347,12 +347,12 @@
           <div class="track-restart-toggle edit-controlled" style="display: none; margin-top: 2px;">
             <label style="font-size: 0.7em; display: flex; align-items: center; gap: 2px; cursor: pointer;">
               <input type="checkbox" name="system.trackRestart.tough" {{#if system.trackRestart.tough}}checked{{/if}} style="width: 12px; height: 12px;" class="track-restart-checkbox" data-stat="tough"/>
-              <span style="color: #00bcd4;">🔄 Track Restart</span>
+              <span style="color: var(--nsbu-restart-text);">🔄 {{editionTrackRestartLabel}}</span>
             </label>
           </div>
         </div>
         <div style="display: flex; flex-direction: column; align-items: center;">
-          <label>Sneak</label>
+          <label>{{editionStatLabel "sneak"}}</label>
           <div style="display: flex; flex-direction: row; align-items: center; gap: 0.25em;">
             <button type="button" class="stat-decrease" data-stat="sneak" style="width:1.5em;">-</button>
             <button type="button" class="stat-roll" data-stat="sneak" style="min-width:2.5em;">
@@ -382,7 +382,7 @@
           <div class="track-restart-toggle edit-controlled" style="display: none; margin-top: 2px;">
             <label style="font-size: 0.7em; display: flex; align-items: center; gap: 2px; cursor: pointer;">
               <input type="checkbox" name="system.trackRestart.sneak" {{#if system.trackRestart.sneak}}checked{{/if}} style="width: 12px; height: 12px;" class="track-restart-checkbox" data-stat="sneak"/>
-              <span style="color: #00bcd4;">🔄 Track Restart</span>
+              <span style="color: var(--nsbu-restart-text);">🔄 {{editionTrackRestartLabel}}</span>
             </label>
           </div>
         </div>
@@ -391,7 +391,7 @@
       <!-- Right Column with Trackers -->
       <div class="nsbu-right-column">
         <div class="nsbu-turbo-tokens">
-          <label style="display: block; text-align: center; font-weight: bold;">Turbo Tokens</label>
+          <label style="display: block; text-align: center; font-weight: bold;">{{editionTokenLabel}}</label>
           <div class="turbo-token-controls" style="display: flex; align-items: center; gap: 0.5em; justify-content: center;">
             <button type="button" class="token-decrease" style="width:2em;">-</button>
             <input name="system.turboTokens" type="number" value="{{#if system.turboTokens}}{{system.turboTokens}}{{else}}0{{/if}}" min="0" style="width:3em; text-align:center;"/>
@@ -411,10 +411,11 @@
         <div class="nsbu-injury-status" style="text-align: center;">
           <label style="display: block; text-align: center; font-weight: bold;">Injury Status</label>
           <div class="injury-status" style="font-weight: bold; font-size: 1.2em; margin-top: 0.25em;">
-            {{#if (eq system.injuries 0)}}<span style="color: #333;">Feelin' Fine</span>{{/if}}
-            {{#if (eq system.injuries 1)}}<span style="color: #333;">Superficial</span>{{/if}}
-            {{#if (eq system.injuries 2)}}<span style="color: #cc6600;">Severe</span>{{/if}}
-            {{#if (eq system.injuries 3)}}<span style="color: red;">Adrenalized</span>{{/if}}
+            {{#if (eq injuryStatusLevel 0)}}<span style="color: #333;">Feelin' Fine</span>{{/if}}
+            {{#if (eq injuryStatusLevel 1)}}<span style="color: #333;">Superficial</span>{{/if}}
+            {{#if (eq injuryStatusLevel 2)}}<span style="color: #cc6600;">Severe</span>{{/if}}
+            {{#if (eq injuryStatusLevel 3)}}<span style="color: red;">Adrenalized</span>{{/if}}
+            {{#if injuryStatusInvalid}}<span>Unknown</span>{{/if}}
           </div>
         </div>
       </div>
@@ -452,7 +453,6 @@
                 <div style="flex: 1 1 auto;">
                   <span style="font-weight:bold;">{{#if item.system.originalName}}{{item.system.originalName}}{{else}}{{stripSortPrefix item.name}}{{/if}}</span>
                   {{#if item.system.dieRequirement}}<span style="color: #666; font-size: 0.85em;">[{{item.system.dieRequirement}}]</span>{{/if}}
-                  {{#if item.system.groupSuite}}<span style="color: #888; font-size: 0.85em;">{{item.system.groupSuite}}</span>{{/if}}
                   <span class="desc">{{item.system.description}}</span>
                 </div>
                 <button type="button" class="remove-ability" data-item-id="{{item._id}}" title="Remove Group Ability" style="flex: 0 0 auto; width: 24px; height: 24px; min-width: 0; min-height: 0; padding: 0; font-size: 18px; line-height: 1; text-align: center;">&times;</button>
@@ -478,7 +478,7 @@
     </div>
 
     <!-- Episode Tracking Section -->
-    <div style="display: flex; align-items: center; justify-content: space-between; gap: 1em; margin-top: 1.5em; padding: 0.75em; border: 2px solid #ddd; border-radius: 8px; background-color: #f9f9f9;">
+    <div class="nsbu-episode-tracking" style="display: flex; align-items: center; justify-content: space-between; gap: 1em; margin-top: 1.5em; padding: 0.75em; border: 2px solid var(--nsbu-episode-border); border-radius: 8px; background-color: var(--nsbu-episode-surface);">
       <div class="nsbu-episode-tokens" style="flex: 1;">
         <label style="display: block; text-align: center; font-weight: bold;">Tokens Spent This Episode</label>
         <div style="text-align: center; font-size: 1.5em; font-weight: bold; color: #666;">
@@ -486,7 +486,7 @@
         </div>
       </div>
       <div class="nsbu-new-episode" style="flex: 1;">
-        <button type="button" class="new-episode-btn" style="width: 100%; padding: 12px; background: #e74c3c; color: white; border: 2px solid #c0392b; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 1.1em;">
+        <button type="button" class="new-episode-btn" style="width: 100%; padding: 12px; background: var(--nsbu-episode-action); color: var(--nsbu-episode-action-text); border: 2px solid var(--nsbu-episode-action-border); border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 1.1em;">
           ⚡🎬 New Episode
         </button>
       </div>

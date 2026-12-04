@@ -1,3 +1,33 @@
+import { getInjuryAdjustedTokenInfo } from "./rules/injury-adjusted-token-cost.js";
+import { getStatLabel, getTokenLabel, getTrackRestartLabel } from "./edition/edition-terminology.js";
+import {
+  ensureEditionSelected,
+  getSelectedEdition,
+  installEditionReloadListener,
+  registerEditionSetting,
+} from "./edition/edition-selection.js";
+import { initializeGroupPackSorting, registerEditionCompendiumFilter } from "./edition/edition-compendium-visibility.js";
+import { nsbuNotifications, registerEditionStyling } from "./edition/edition-styling.js";
+
+function getRollStatLabel(stat) {
+  return getStatLabel(getSelectedEdition(), stat).toUpperCase();
+}
+
+function getEditionTokenLabel() {
+  return getTokenLabel(getSelectedEdition());
+}
+
+function getEditionTrackRestartLabel() {
+  return getTrackRestartLabel(getSelectedEdition());
+}
+
+function getInjuryStatusLevel(value) {
+  if (value == null) return 0;
+  if (typeof value === "string" && /^[0-3]$/.test(value)) return Number(value);
+  if (typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 3) return value;
+  return undefined;
+}
+
 // Debug logging helper function
 function debugLog(...args) {
   // Check if debug logging is enabled in game settings
@@ -39,7 +69,10 @@ function clearRollSequence(actorId, stat, reason = '') {
 }
 
 // Setup global event handlers when Foundry is ready
-Hooks.once('ready', function() {
+Hooks.once('ready', async function() {
+  installEditionReloadListener();
+  await ensureEditionSelected();
+  await initializeGroupPackSorting();
   debugLog("=== Setting up NSBU global event handlers ===");
   
   // Restore Track Restart states from persistent actor data
@@ -184,7 +217,7 @@ Hooks.once('ready', function() {
     // Check if current user can control this actor
     const actor = game.actors.get(actorId);
     if (!actor || !actor.isOwner) {
-      ui.notifications.warn("You don't have permission to control this character's rolls.");
+      nsbuNotifications.warn("You don't have permission to control this character's rolls.");
       return;
     }
     
@@ -256,7 +289,7 @@ Hooks.once('ready', function() {
     // Check if current user can control this actor
     const actor = game.actors.get(actorId);
     if (!actor || !actor.isOwner) {
-      ui.notifications.warn("You don't have permission to control this character's rolls.");
+      nsbuNotifications.warn("You don't have permission to control this character's rolls.");
       return;
     }
     
@@ -315,7 +348,7 @@ Hooks.once('ready', function() {
     
     // Update the chat message display
     const rollElement = $(this).closest('.nsbu-roll-result');
-    rollElement.find('.roll-details').html(`Rolling ${stat.toUpperCase()} (d${currentDie}): ${dieValue} + ${tokensToAdd} tokens = ${newDieResult}`);
+    rollElement.find('.roll-details').html(`Rolling ${getRollStatLabel(stat)} (d${currentDie}): ${dieValue} + ${tokensToAdd} tokens = ${newDieResult}`);
     rollElement.find('.current-total').text(newDieResult);
     
     // Remove current controls immediately to prevent multiple clicks - but only if they still exist
@@ -342,7 +375,7 @@ Hooks.once('ready', function() {
         await actor.update({[`system.stats.${stat}`]: newDie});
         
         // Add blow-up notice
-        rollElement.append(`<div class="blow-up-notice">💥 BLOW UP!<br/>${stat.toUpperCase()} upgraded to d${newDie}!</div>`);
+        rollElement.append(`<div class="blow-up-notice">💥 BLOW UP!<br/>${getRollStatLabel(stat)} upgraded to d${newDie}!</div>`);
         
         debugLog(`💥 DEBUG: Calling createInteractiveDiceRoll for upgraded d${newDie}, sequenceId: ${rollSequenceId}`);
         
@@ -360,14 +393,14 @@ Hooks.once('ready', function() {
           const $rollResult = $tempDiv.find('.nsbu-roll-result');
           
           // Update the roll details to show token addition
-          $rollResult.find('.roll-details').html(`Rolling ${stat.toUpperCase()} (d${currentDie}): ${dieValue} + ${tokensToAdd} tokens = ${newDieResult}`);
+          $rollResult.find('.roll-details').html(`Rolling ${getRollStatLabel(stat)} (d${currentDie}): ${dieValue} + ${tokensToAdd} tokens = ${newDieResult}`);
           
           // Remove the roll controls and observer message
           $rollResult.find('.roll-controls').remove();
           $rollResult.find('.roll-observer').remove();
           
           // Add blow-up notice and final result
-          $rollResult.append(`<div class="blow-up-notice">💥 BLOW UP!<br/>${stat.toUpperCase()} upgraded to d${currentDie}!</div>`);
+          $rollResult.append(`<div class="blow-up-notice">💥 BLOW UP!<br/>${getRollStatLabel(stat)} upgraded to d${currentDie}!</div>`);
           $rollResult.append(`<div class="final-result">Final Result: ${newCumulativeTotal} (Maximum die reached!)</div>`);
           
           // Update the chat message content for all players
@@ -397,7 +430,7 @@ Hooks.once('ready', function() {
         const $rollResult = $tempDiv.find('.nsbu-roll-result');
         
         // Update the roll details to show token addition
-        $rollResult.find('.roll-details').html(`Rolling ${stat.toUpperCase()} (d${currentDie}): ${dieValue} + ${tokensToAdd} tokens = ${newDieResult}`);
+        $rollResult.find('.roll-details').html(`Rolling ${getRollStatLabel(stat)} (d${currentDie}): ${dieValue} + ${tokensToAdd} tokens = ${newDieResult}`);
         
         // Remove the roll controls and observer message
         $rollResult.find('.roll-controls').remove();
@@ -435,7 +468,7 @@ Hooks.once('ready', function() {
     // Check if current user can control this actor
     const actor = game.actors.get(actorId);
     if (!actor || !actor.isOwner) {
-      ui.notifications.warn("You don't have permission to control this character's rolls.");
+      nsbuNotifications.warn("You don't have permission to control this character's rolls.");
       return;
     }
     
@@ -473,15 +506,15 @@ Hooks.once('ready', function() {
       if (tokensNeeded > 0 && tokensNeeded <= currentTokens) {
         $autoBlowUpBtn.prop('disabled', false).removeClass('disabled')
           .css({
-            'background': '#f8f8f8',
-            'color': '#000',
+            'background': 'var(--nsbu-roll-control-surface)',
+            'color': 'var(--nsbu-roll-inline-text)',
             'cursor': 'pointer'
           });
       } else {
         $autoBlowUpBtn.prop('disabled', true).addClass('disabled')
           .css({
-            'background': '#e0e0e0',
-            'color': '#999',
+            'background': 'var(--nsbu-roll-inline-disabled-surface)',
+            'color': 'var(--nsbu-roll-inline-disabled-text)',
             'cursor': 'not-allowed'
           });
       }
@@ -493,7 +526,7 @@ Hooks.once('ready', function() {
       $button.html('🔄').prop('disabled', false);
     }, 1000);
     
-    ui.notifications.info(`Token count refreshed: ${currentTokens} available`);
+    nsbuNotifications.info(`Token count refreshed: ${currentTokens} available`);
     debugLog(`🔄 DEBUG: Refreshed token count to ${currentTokens} for ${actor.name}`);
   });
 
@@ -529,11 +562,11 @@ Hooks.once('ready', function() {
       updateCombinedButtonText($rollControls);
     } else if (current >= tokensNeededForBlowUp && tokensNeededForBlowUp > 0) {
       // Give feedback when they hit the blow-up limit
-      ui.notifications.info(`Maximum ${tokensNeededForBlowUp} tokens needed to blow up d${currentDie} (save the rest for next roll!)`);
+      nsbuNotifications.info(`Maximum ${tokensNeededForBlowUp} tokens needed to blow up d${currentDie} (save the rest for next roll!)`);
     } else if (current >= tokenInfo.maxAffordableTokens) {
       // Give feedback about injury token limits
       const costMsg = tokenInfo.tokenRatio > 1 ? ` (${tokenInfo.tokenRatio}:1 due to injury)` : '';
-      ui.notifications.warn(`Not enough tokens! You need ${tokenInfo.tokenRatio} token(s) but only have ${tokenInfo.availableTokens}${costMsg}`);
+      nsbuNotifications.warn(`Not enough tokens! You need ${tokenInfo.tokenRatio} token(s) but only have ${tokenInfo.availableTokens}${costMsg}`);
     }
   });
 
@@ -632,7 +665,7 @@ Hooks.once('ready', function() {
     // Check if current user can control this actor
     const actor = game.actors.get(actorId);
     if (!actor || !actor.isOwner) {
-      ui.notifications.warn("You don't have permission to control this character's rolls.");
+      nsbuNotifications.warn("You don't have permission to control this character's rolls.");
       return;
     }
     
@@ -695,7 +728,7 @@ Hooks.once('ready', function() {
       if (!tokenInfo.canAfford) {
         $button.prop('disabled', false).removeClass('processing');
         const costMsg = tokenInfo.tokenRatio > 1 ? ` (${tokensToAdd} tokens × ${tokenInfo.tokenRatio} = ${tokenInfo.actualCost} due to injury)` : '';
-        ui.notifications.warn(`You don't have enough turbo tokens! Need ${tokenInfo.actualCost}, have ${tokenInfo.availableTokens}${costMsg}`);
+        nsbuNotifications.warn(`You don't have enough ${getEditionTokenLabel()}! Need ${tokenInfo.actualCost}, have ${tokenInfo.availableTokens}${costMsg}`);
         return;
       }
       
@@ -741,10 +774,10 @@ Hooks.once('ready', function() {
             const $tempDiv = $('<div>').html(chatMessage.content);
             const $rollResult = $tempDiv.find('.nsbu-roll-result');
             
-            $rollResult.find('.roll-details').html(`Rolling ${stat.toUpperCase()} (d${currentDie}): ${dieValue} + ${tokensToAdd} tokens = ${newDieResult}`);
+            $rollResult.find('.roll-details').html(`Rolling ${getRollStatLabel(stat)} (d${currentDie}): ${dieValue} + ${tokensToAdd} tokens = ${newDieResult}`);
             $rollResult.find('.roll-controls').remove();
             $rollResult.find('.roll-observer').remove();
-            $rollResult.append(`<div class="blow-up-notice">💥 BLOW UP!<br/>${stat.toUpperCase()} upgraded to d${newDie}!</div>`);
+            $rollResult.append(`<div class="blow-up-notice">💥 BLOW UP!<br/>${getRollStatLabel(stat)} upgraded to d${newDie}!</div>`);
             
             await chatMessage.update({
               content: $tempDiv.html()
@@ -773,10 +806,10 @@ Hooks.once('ready', function() {
               const $tempDiv = $('<div>').html(chatMessage.content);
               const $rollResult = $tempDiv.find('.nsbu-roll-result');
               
-              $rollResult.find('.roll-details').html(`Rolling ${stat.toUpperCase()} (d${currentDie}): ${dieValue} + ${tokensToAdd} tokens = ${newDieResult}`);
+              $rollResult.find('.roll-details').html(`Rolling ${getRollStatLabel(stat)} (d${currentDie}): ${dieValue} + ${tokensToAdd} tokens = ${newDieResult}`);
               $rollResult.find('.roll-controls').remove();
               $rollResult.find('.roll-observer').remove();
-              $rollResult.append(`<div class="blow-up-notice">💥 BLOW UP!<br/>${stat.toUpperCase()} continues with d100!</div>`);
+              $rollResult.append(`<div class="blow-up-notice">💥 BLOW UP!<br/>${getRollStatLabel(stat)} continues with d100!</div>`);
               
               await chatMessage.update({
                 content: $tempDiv.html()
@@ -796,7 +829,7 @@ Hooks.once('ready', function() {
             
             const d100Content = `
               <div class="nsbu-roll-result" data-roll-id="${rollId}" data-actor-id="${actor.id}">
-                <div class="roll-details">Rolling ${stat.toUpperCase()} (d100 continued): ${d100Value}</div>
+                <div class="roll-details">Rolling ${getRollStatLabel(stat)} (d100 continued): ${d100Value}</div>
                 <div class="roll-total">
                   <span class="current-die-label">Current Die:</span> <span class="current-die-total">${d100Value}</span>
                   <br/>Cumulative Total: <span class="cumulative-total">${newCumulativeTotal + d100Value}</span>
@@ -804,19 +837,19 @@ Hooks.once('ready', function() {
                 <div class="roll-controls" data-actor-id="${actor.id}" style="display: none;">
                   <div class="turbo-tokens-section">
                     <div class="turbo-tokens-controls">
-                      <label>Turbo Tokens (<span class="available-tokens">${currentTokens}</span> Available):</label>
+                      <label>${getEditionTokenLabel()} (<span class="available-tokens">${currentTokens}</span> Available):</label>
                       <div style="display: flex; align-items: center; gap: 5px; margin: 5px 0;">
                         <button type="button" class="token-decrease-btn" 
-                          style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: #f8f8f8; cursor: pointer; font-size: 16px; font-weight: bold;">−</button>
+                          style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: var(--nsbu-roll-control-surface); cursor: pointer; font-size: 16px; font-weight: bold;">−</button>
                         <input type="number" class="token-input" min="0" max="${currentTokens}" value="0" 
-                          style="flex: 1; padding: 6px; text-align: center; box-sizing: border-box; border: 1px solid #999; border-radius: 3px;">
+                          style="flex: 1; padding: 6px; text-align: center; box-sizing: border-box; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px;">
                         <button type="button" class="token-increase-btn" 
-                          style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: #f8f8f8; cursor: pointer; font-size: 16px; font-weight: bold;">+</button>
+                          style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: var(--nsbu-roll-control-surface); cursor: pointer; font-size: 16px; font-weight: bold;">+</button>
                         <button type="button" class="refresh-tokens-btn" 
                           data-roll-id="${rollId}"
                           data-actor-id="${actor.id}"
                           title="Refresh available token count"
-                          style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: #f8f8f8; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px;">🔄</button>
+                          style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: var(--nsbu-roll-control-surface); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px;">🔄</button>
                         <button type="button" class="auto-blowup-btn" 
                           data-roll-id="${rollId}"
                           data-actor-id="${actor.id}"
@@ -825,7 +858,7 @@ Hooks.once('ready', function() {
                           data-current-die="100"
                           title="Automatically blow up this die"
                           ${(100 - d100Value) > currentTokens || (100 - d100Value) <= 0 ? 'disabled' : ''}
-                          style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: ${(100 - d100Value) > currentTokens || (100 - d100Value) <= 0 ? '#e0e0e0' : '#f8f8f8'}; color: ${(100 - d100Value) > currentTokens || (100 - d100Value) <= 0 ? '#999' : '#000'}; cursor: ${(100 - d100Value) > currentTokens || (100 - d100Value) <= 0 ? 'not-allowed' : 'pointer'}; display: flex; align-items: center; justify-content: center; font-size: 14px;">💥</button>
+                          style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: ${(100 - d100Value) > currentTokens || (100 - d100Value) <= 0 ? 'var(--nsbu-roll-inline-disabled-surface)' : 'var(--nsbu-roll-control-surface)'}; color: ${(100 - d100Value) > currentTokens || (100 - d100Value) <= 0 ? 'var(--nsbu-roll-inline-disabled-text)' : 'var(--nsbu-roll-inline-text)'}; cursor: ${(100 - d100Value) > currentTokens || (100 - d100Value) <= 0 ? 'not-allowed' : 'pointer'}; display: flex; align-items: center; justify-content: center; font-size: 14px;">💥</button>
                       </div>
                       <button type="button" class="combined-roll-btn" 
                         data-roll-id="${rollId}"
@@ -837,7 +870,7 @@ Hooks.once('ready', function() {
                         data-cumulative-total="${newCumulativeTotal + d100Value}"
                         data-final-total="${newCumulativeTotal + d100Value}"
                         data-sequence-id="${rollSequenceId}"
-                        style="width: 100%; padding: 8px; margin-top: 5px; background: #4CAF50; color: white; border: 1px solid #45a049; border-radius: 3px; cursor: pointer; font-weight: bold;">
+                        style="width: 100%; padding: 8px; margin-top: 5px; background: var(--nsbu-roll-accept); color: var(--nsbu-roll-inline-action-text); border: 1px solid var(--nsbu-roll-inline-action-border); border-radius: 3px; cursor: pointer; font-weight: bold;">
                         <span class="btn-text">Accept Roll (Total: ${newCumulativeTotal + d100Value})</span>
                       </button>
                     </div>
@@ -852,7 +885,7 @@ Hooks.once('ready', function() {
             const d100ChatData = {
               user: game.user.id,
               speaker: ChatMessage.getSpeaker({ actor }),
-              flavor: `${stat.toUpperCase()} D100 Continued Roll`,
+              flavor: `${getRollStatLabel(stat)} D100 Continued Roll`,
               content: d100Content,
               rolls: [d100Roll],
               rollMode: game.settings.get("core", "rollMode"),
@@ -873,10 +906,10 @@ Hooks.once('ready', function() {
               const $tempDiv = $('<div>').html(chatMessage.content);
               const $rollResult = $tempDiv.find('.nsbu-roll-result');
               
-              $rollResult.find('.roll-details').html(`Rolling ${stat.toUpperCase()} (d${currentDie}): ${dieValue} + ${tokensToAdd} tokens = ${newDieResult}`);
+              $rollResult.find('.roll-details').html(`Rolling ${getRollStatLabel(stat)} (d${currentDie}): ${dieValue} + ${tokensToAdd} tokens = ${newDieResult}`);
               $rollResult.find('.roll-controls').remove();
               $rollResult.find('.roll-observer').remove();
-              $rollResult.append(`<div class="blow-up-notice">💥 BLOW UP!<br/>${stat.toUpperCase()} stays at d20, continuing rolls!</div>`);
+              $rollResult.append(`<div class="blow-up-notice">💥 BLOW UP!<br/>${getRollStatLabel(stat)} stays at d20, continuing rolls!</div>`);
               
               await chatMessage.update({
                 content: $tempDiv.html()
@@ -896,7 +929,7 @@ Hooks.once('ready', function() {
             
             const d20Content = `
               <div class="nsbu-roll-result" data-roll-id="${rollId}" data-actor-id="${actor.id}">
-                <div class="roll-details">Rolling ${stat.toUpperCase()} (d20 continued): ${d20Value}</div>
+                <div class="roll-details">Rolling ${getRollStatLabel(stat)} (d20 continued): ${d20Value}</div>
                 <div class="roll-total">
                   <span class="current-die-label">Current Die:</span> <span class="current-die-total">${d20Value}</span>
                   <br/>Cumulative Total: <span class="cumulative-total">${newCumulativeTotal + d20Value}</span>
@@ -904,19 +937,19 @@ Hooks.once('ready', function() {
                 <div class="roll-controls" data-actor-id="${actor.id}" style="display: none;">
                   <div class="turbo-tokens-section">
                     <div class="turbo-tokens-controls">
-                      <label>Turbo Tokens (<span class="available-tokens">${currentTokens}</span> Available):</label>
+                      <label>${getEditionTokenLabel()} (<span class="available-tokens">${currentTokens}</span> Available):</label>
                       <div style="display: flex; align-items: center; gap: 5px; margin: 5px 0;">
                         <button type="button" class="token-decrease-btn" 
-                          style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: #f8f8f8; cursor: pointer; font-size: 16px; font-weight: bold;">−</button>
+                          style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: var(--nsbu-roll-control-surface); cursor: pointer; font-size: 16px; font-weight: bold;">−</button>
                         <input type="number" class="token-input" min="0" max="${currentTokens}" value="0" 
-                          style="flex: 1; padding: 6px; text-align: center; box-sizing: border-box; border: 1px solid #999; border-radius: 3px;">
+                          style="flex: 1; padding: 6px; text-align: center; box-sizing: border-box; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px;">
                         <button type="button" class="token-increase-btn" 
-                          style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: #f8f8f8; cursor: pointer; font-size: 16px; font-weight: bold;">+</button>
+                          style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: var(--nsbu-roll-control-surface); cursor: pointer; font-size: 16px; font-weight: bold;">+</button>
                         <button type="button" class="refresh-tokens-btn" 
                           data-roll-id="${rollId}"
                           data-actor-id="${actor.id}"
                           title="Refresh available token count"
-                          style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: #f8f8f8; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px;">🔄</button>
+                          style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: var(--nsbu-roll-control-surface); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px;">🔄</button>
                         <button type="button" class="auto-blowup-btn" 
                           data-roll-id="${rollId}"
                           data-actor-id="${actor.id}"
@@ -925,7 +958,7 @@ Hooks.once('ready', function() {
                           data-current-die="20"
                           title="Automatically blow up this die"
                           ${(20 - d20Value) > currentTokens || (20 - d20Value) <= 0 ? 'disabled' : ''}
-                          style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: ${(20 - d20Value) > currentTokens || (20 - d20Value) <= 0 ? '#e0e0e0' : '#f8f8f8'}; color: ${(20 - d20Value) > currentTokens || (20 - d20Value) <= 0 ? '#999' : '#000'}; cursor: ${(20 - d20Value) > currentTokens || (20 - d20Value) <= 0 ? 'not-allowed' : 'pointer'}; display: flex; align-items: center; justify-content: center; font-size: 14px;">💥</button>
+                          style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: ${(20 - d20Value) > currentTokens || (20 - d20Value) <= 0 ? 'var(--nsbu-roll-inline-disabled-surface)' : 'var(--nsbu-roll-control-surface)'}; color: ${(20 - d20Value) > currentTokens || (20 - d20Value) <= 0 ? 'var(--nsbu-roll-inline-disabled-text)' : 'var(--nsbu-roll-inline-text)'}; cursor: ${(20 - d20Value) > currentTokens || (20 - d20Value) <= 0 ? 'not-allowed' : 'pointer'}; display: flex; align-items: center; justify-content: center; font-size: 14px;">💥</button>
                       </div>
                       <button type="button" class="combined-roll-btn" 
                         data-roll-id="${rollId}"
@@ -937,7 +970,7 @@ Hooks.once('ready', function() {
                         data-cumulative-total="${newCumulativeTotal + d20Value}"
                         data-final-total="${newCumulativeTotal + d20Value}"
                         data-sequence-id="${rollSequenceId}"
-                        style="width: 100%; padding: 8px; margin-top: 5px; background: #4CAF50; color: white; border: 1px solid #45a049; border-radius: 3px; cursor: pointer; font-weight: bold;">
+                        style="width: 100%; padding: 8px; margin-top: 5px; background: var(--nsbu-roll-accept); color: var(--nsbu-roll-inline-action-text); border: 1px solid var(--nsbu-roll-inline-action-border); border-radius: 3px; cursor: pointer; font-weight: bold;">
                         <span class="btn-text">Accept Roll (Total: ${newCumulativeTotal + d20Value})</span>
                       </button>
                     </div>
@@ -952,7 +985,7 @@ Hooks.once('ready', function() {
             const d20ChatData = {
               user: game.user.id,
               speaker: ChatMessage.getSpeaker({ actor }),
-              flavor: `${stat.toUpperCase()} D20 Continued Roll`,
+              flavor: `${getRollStatLabel(stat)} D20 Continued Roll`,
               content: d20Content,
               rolls: [d20Roll],
               rollMode: game.settings.get("core", "rollMode"),
@@ -972,7 +1005,7 @@ Hooks.once('ready', function() {
           const $tempDiv = $('<div>').html(chatMessage.content);
           const $rollResult = $tempDiv.find('.nsbu-roll-result');
           
-          $rollResult.find('.roll-details').html(`Rolling ${stat.toUpperCase()} (d${currentDie}): ${dieValue} + ${tokensToAdd} tokens = ${newDieResult}`);
+          $rollResult.find('.roll-details').html(`Rolling ${getRollStatLabel(stat)} (d${currentDie}): ${dieValue} + ${tokensToAdd} tokens = ${newDieResult}`);
           $rollResult.find('.roll-controls').remove();
           $rollResult.find('.roll-observer').remove();
           $rollResult.append(`<div class="final-result">Final Result: ${newCumulativeTotal}</div>`);
@@ -1024,7 +1057,7 @@ $(document).on('click.nsbu-auto-blowup', '.auto-blowup-btn', async function(even
   // Check if current user can control this actor
   const actor = game.actors.get(actorId);
   if (!actor || !actor.isOwner) {
-    ui.notifications.warn("You don't have permission to control this character's rolls.");
+    nsbuNotifications.warn("You don't have permission to control this character's rolls.");
     return;
   }
   
@@ -1046,13 +1079,13 @@ $(document).on('click.nsbu-auto-blowup', '.auto-blowup-btn', async function(even
   
   if (tokensNeeded <= 0) {
     $button.prop('disabled', false).removeClass('processing');
-    ui.notifications.warn("This die is already blown up or cannot be blown up.");
+    nsbuNotifications.warn("This die is already blown up or cannot be blown up.");
     return;
   }
   
   if (tokensNeeded > currentTokens) {
     $button.prop('disabled', false).removeClass('processing');
-    ui.notifications.warn(`You need ${tokensNeeded} tokens to blow up this die, but only have ${currentTokens} available.`);
+    nsbuNotifications.warn(`You need ${tokensNeeded} tokens to blow up this die, but only have ${currentTokens} available.`);
     return;
   }
   
@@ -1087,24 +1120,6 @@ function updateInjuryWarning($rollControls, injuryLevel, tokenRatio) {
   }
 }
 
-// Helper function to get injury-adjusted token costs
-function getInjuryAdjustedTokenInfo(actor, requestedTokens) {
-  const injuryLevel = actor?.system?.injuries || 0;
-  const tokenRatio = (injuryLevel >= 2) ? 2 : 1;
-  const actualCost = requestedTokens * tokenRatio;
-  const availableTokens = Number(actor?.system?.turboTokens) || 0;
-  const maxAffordableTokens = Math.floor(availableTokens / tokenRatio);
-  
-  return {
-    injuryLevel,
-    tokenRatio,
-    actualCost,
-    availableTokens,
-    maxAffordableTokens,
-    canAfford: actualCost <= availableTokens
-  };
-}
-
 // Helper function to update combined button text based on token input
 function updateCombinedButtonText($rollControls) {
   const $tokenInput = $rollControls.find('.token-input');
@@ -1118,7 +1133,7 @@ function updateCombinedButtonText($rollControls) {
   
   if (tokensToAdd === 0) {
     $btnText.text(`Accept Roll (Total: ${originalTotal})`);
-    $combinedBtn.css('background', '#4CAF50');
+    $combinedBtn.css('background', 'var(--nsbu-roll-accept)');
   } else {
     const newDieResult = dieValue + tokensToAdd;
     const newTotal = originalTotal - dieValue + newDieResult;
@@ -1126,10 +1141,10 @@ function updateCombinedButtonText($rollControls) {
     // Check if this will cause a blow-up
     if (newDieResult >= currentDie) {
       $btnText.text(`Add ${tokensToAdd} Tokens → BLOW UP!`);
-      $combinedBtn.css('background', '#FF5722'); // Orange/red for blow-up
+      $combinedBtn.css('background', 'var(--nsbu-roll-blow-up)'); // Orange/red for blow-up
     } else {
       $btnText.text(`Add ${tokensToAdd} Tokens (New Total: ${newTotal})`);
-      $combinedBtn.css('background', '#2196F3'); // Blue for normal add
+      $combinedBtn.css('background', 'var(--nsbu-roll-add)'); // Blue for normal add
     }
   }
 }
@@ -1170,11 +1185,12 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
       // Prompt player to cancel previous roll
       const shouldCancel = await Dialog.confirm({
         title: "Previous Roll Active",
-        content: `<p>You have an unfinished <strong>${stat.toUpperCase()}</strong> roll waiting for your decision.</p>
+        content: `<p>You have an unfinished <strong>${getRollStatLabel(stat)}</strong> roll waiting for your decision.</p>
                  <p>Would you like to cancel the previous roll and start a new one?</p>`,
         yes: () => true,
         no: () => false,
-        defaultYes: false
+        defaultYes: false,
+        options: { classes: ["dialog", "nsbu-dialog"] }
       });
       
       if (shouldCancel) {
@@ -1217,11 +1233,11 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
         }
         
         clearRollSequence(actor.id, stat, '(cancelled by player)');
-        ui.notifications.info(`Previous ${stat.toUpperCase()} roll cancelled. Starting new roll...`);
+        nsbuNotifications.info(`Previous ${stat.toUpperCase()} roll cancelled. Starting new roll...`);
         // Continue with the new roll by not returning
       } else {
         debugLog(`🚫 DEBUG: Player chose to keep previous ${stat} roll active`);
-        ui.notifications.warn(`Previous ${stat.toUpperCase()} roll is still active. Please complete it before rolling again.`);
+        nsbuNotifications.warn(`Previous ${stat.toUpperCase()} roll is still active. Please complete it before rolling again.`);
         return;
       }
     }
@@ -1234,7 +1250,7 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
     const timeoutId = setTimeout(() => {
       debugLog(`⏰ DEBUG: Auto-clearing abandoned roll sequence for ${actor.name} ${stat}`);
       clearRollSequence(actor.id, stat, '(timeout - abandoned)');
-      ui.notifications.warn(`Abandoned roll sequence cleared for ${actor.name}'s ${stat.toUpperCase()} roll. You can roll again now.`);
+      nsbuNotifications.warn(`Abandoned roll sequence cleared for ${actor.name}'s ${stat.toUpperCase()} roll. You can roll again now.`);
     }, 5 * 60 * 1000); // 5 minutes
     
     rollSequenceTimeouts.set(sequenceKey, timeoutId);
@@ -1303,15 +1319,15 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
     // Natural maximum - automatic blow-up
     content = `
       <div class="nsbu-roll-result" data-roll-id="${rollId}">
-        <div class="roll-details">Rolling ${stat.toUpperCase()} (d${currentDie}): ${rollValue} 🎯 NATURAL MAX!${hasAdvantage ? ` (Advantage: ${roll.dice[0].results.map(r => r.result).join(', ')} → ${rollValue})` : ''}</div>
-        <div class="blow-up-notice">💥 BLOW UP!<br/>${stat.toUpperCase()} upgraded to d${dieSteps[dieIdx + 1] || currentDie}!</div>
+        <div class="roll-details">Rolling ${getRollStatLabel(stat)} (d${currentDie}): ${rollValue} 🎯 NATURAL MAX!${hasAdvantage ? ` (Advantage: ${roll.dice[0].results.map(r => r.result).join(', ')} → ${rollValue})` : ''}</div>
+        <div class="blow-up-notice">💥 BLOW UP!<br/>${getRollStatLabel(stat)} upgraded to d${dieSteps[dieIdx + 1] || currentDie}!</div>
       </div>
     `;
     
     const chatData = {
       user: game.user.id,
       speaker: ChatMessage.getSpeaker({ actor }),
-      flavor: `${stat.toUpperCase()} Natural Blow-up!`,
+      flavor: `${getRollStatLabel(stat)} Natural Blow-up!`,
       content: content,
       rollMode: game.settings.get("core", "rollMode"),
       sound: null
@@ -1352,7 +1368,7 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
         
         const d100Content = `
           <div class="nsbu-roll-result" data-roll-id="${rollId}" data-actor-id="${actor.id}">
-            <div class="roll-details">Rolling ${stat.toUpperCase()} (d100 continued): ${d100Value}</div>
+            <div class="roll-details">Rolling ${getRollStatLabel(stat)} (d100 continued): ${d100Value}</div>
             <div class="roll-total">
               <span class="current-die-label">Current Die:</span> <span class="current-die-total">${d100Value}</span>
               <br/>Cumulative Total: <span class="cumulative-total">${newCumulativeTotal + d100Value}</span>
@@ -1360,19 +1376,19 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
             <div class="roll-controls" data-actor-id="${actor.id}" style="display: none;">
               <div class="turbo-tokens-section">
                 <div class="turbo-tokens-controls">
-                  <label>Turbo Tokens (<span class="available-tokens">${currentTokens}</span> Available):</label>
+                  <label>${getEditionTokenLabel()} (<span class="available-tokens">${currentTokens}</span> Available):</label>
                   <div style="display: flex; align-items: center; gap: 5px; margin: 5px 0;">
                     <button type="button" class="token-decrease-btn" 
-                      style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: #f8f8f8; cursor: pointer; font-size: 16px; font-weight: bold;">−</button>
+                      style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: var(--nsbu-roll-control-surface); cursor: pointer; font-size: 16px; font-weight: bold;">−</button>
                     <input type="number" class="token-input" min="0" max="${currentTokens}" value="0" 
-                      style="flex: 1; padding: 6px; text-align: center; box-sizing: border-box; border: 1px solid #999; border-radius: 3px;">
+                      style="flex: 1; padding: 6px; text-align: center; box-sizing: border-box; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px;">
                     <button type="button" class="token-increase-btn" 
-                      style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: #f8f8f8; cursor: pointer; font-size: 16px; font-weight: bold;">+</button>
+                      style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: var(--nsbu-roll-control-surface); cursor: pointer; font-size: 16px; font-weight: bold;">+</button>
                     <button type="button" class="refresh-tokens-btn" 
                       data-roll-id="${rollId}"
                       data-actor-id="${actor.id}"
                       title="Refresh available token count"
-                      style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: #f8f8f8; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px;">🔄</button>
+                      style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: var(--nsbu-roll-control-surface); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px;">🔄</button>
                     <button type="button" class="auto-blowup-btn" 
                       data-roll-id="${rollId}"
                       data-actor-id="${actor.id}"
@@ -1381,7 +1397,7 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
                       data-current-die="100"
                       title="Automatically blow up this die"
                       ${(100 - d100Value) > currentTokens || (100 - d100Value) <= 0 ? 'disabled' : ''}
-                      style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: ${(100 - d100Value) > currentTokens || (100 - d100Value) <= 0 ? '#e0e0e0' : '#f8f8f8'}; color: ${(100 - d100Value) > currentTokens || (100 - d100Value) <= 0 ? '#999' : '#000'}; cursor: ${(100 - d100Value) > currentTokens || (100 - d100Value) <= 0 ? 'not-allowed' : 'pointer'}; display: flex; align-items: center; justify-content: center; font-size: 14px;">💥</button>
+                      style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: ${(100 - d100Value) > currentTokens || (100 - d100Value) <= 0 ? 'var(--nsbu-roll-inline-disabled-surface)' : 'var(--nsbu-roll-control-surface)'}; color: ${(100 - d100Value) > currentTokens || (100 - d100Value) <= 0 ? 'var(--nsbu-roll-inline-disabled-text)' : 'var(--nsbu-roll-inline-text)'}; cursor: ${(100 - d100Value) > currentTokens || (100 - d100Value) <= 0 ? 'not-allowed' : 'pointer'}; display: flex; align-items: center; justify-content: center; font-size: 14px;">💥</button>
                   </div>
                   <button type="button" class="combined-roll-btn" 
                     data-roll-id="${rollId}"
@@ -1393,7 +1409,7 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
                     data-cumulative-total="${newCumulativeTotal + d100Value}"
                     data-final-total="${newCumulativeTotal + d100Value}"
                     data-sequence-id="${rollSequenceId}"
-                    style="width: 100%; padding: 8px; margin-top: 5px; background: #4CAF50; color: white; border: 1px solid #45a049; border-radius: 3px; cursor: pointer; font-weight: bold;">
+                    style="width: 100%; padding: 8px; margin-top: 5px; background: var(--nsbu-roll-accept); color: var(--nsbu-roll-inline-action-text); border: 1px solid var(--nsbu-roll-inline-action-border); border-radius: 3px; cursor: pointer; font-weight: bold;">
                     <span class="btn-text">Accept Roll (Total: ${newCumulativeTotal + d100Value})</span>
                   </button>
                 </div>
@@ -1408,7 +1424,7 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
         const d100ChatData = {
           user: game.user.id,
           speaker: ChatMessage.getSpeaker({ actor }),
-          flavor: `${stat.toUpperCase()} D100 Continued Roll`,
+          flavor: `${getRollStatLabel(stat)} D100 Continued Roll`,
           content: d100Content,
           rolls: [d100Roll],
           rollMode: game.settings.get("core", "rollMode"),
@@ -1433,7 +1449,7 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
         
         const d20Content = `
           <div class="nsbu-roll-result" data-roll-id="${rollId}" data-actor-id="${actor.id}">
-            <div class="roll-details">Rolling ${stat.toUpperCase()} (d20 continued): ${d20Value}</div>
+            <div class="roll-details">Rolling ${getRollStatLabel(stat)} (d20 continued): ${d20Value}</div>
             <div class="roll-total">
               <span class="current-die-label">Current Die:</span> <span class="current-die-total">${d20Value}</span>
               <br/>Cumulative Total: <span class="cumulative-total">${newCumulativeTotal + d20Value}</span>
@@ -1441,19 +1457,19 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
             <div class="roll-controls" data-actor-id="${actor.id}" style="display: none;">
               <div class="turbo-tokens-section">
                 <div class="turbo-tokens-controls">
-                  <label>Turbo Tokens (<span class="available-tokens">${currentTokens}</span> Available):</label>
+                  <label>${getEditionTokenLabel()} (<span class="available-tokens">${currentTokens}</span> Available):</label>
                   <div style="display: flex; align-items: center; gap: 5px; margin: 5px 0;">
                     <button type="button" class="token-decrease-btn" 
-                      style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: #f8f8f8; cursor: pointer; font-size: 16px; font-weight: bold;">−</button>
+                      style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: var(--nsbu-roll-control-surface); cursor: pointer; font-size: 16px; font-weight: bold;">−</button>
                     <input type="number" class="token-input" min="0" max="${currentTokens}" value="0" 
-                      style="flex: 1; padding: 6px; text-align: center; box-sizing: border-box; border: 1px solid #999; border-radius: 3px;">
+                      style="flex: 1; padding: 6px; text-align: center; box-sizing: border-box; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px;">
                     <button type="button" class="token-increase-btn" 
-                      style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: #f8f8f8; cursor: pointer; font-size: 16px; font-weight: bold;">+</button>
+                      style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: var(--nsbu-roll-control-surface); cursor: pointer; font-size: 16px; font-weight: bold;">+</button>
                     <button type="button" class="refresh-tokens-btn" 
                       data-roll-id="${rollId}"
                       data-actor-id="${actor.id}"
                       title="Refresh available token count"
-                      style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: #f8f8f8; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px;">🔄</button>
+                      style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: var(--nsbu-roll-control-surface); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px;">🔄</button>
                     <button type="button" class="auto-blowup-btn" 
                       data-roll-id="${rollId}"
                       data-actor-id="${actor.id}"
@@ -1462,7 +1478,7 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
                       data-current-die="20"
                       title="Automatically blow up this die"
                       ${(20 - d20Value) > currentTokens || (20 - d20Value) <= 0 ? 'disabled' : ''}
-                      style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: ${(20 - d20Value) > currentTokens || (20 - d20Value) <= 0 ? '#e0e0e0' : '#f8f8f8'}; color: ${(20 - d20Value) > currentTokens || (20 - d20Value) <= 0 ? '#999' : '#000'}; cursor: ${(20 - d20Value) > currentTokens || (20 - d20Value) <= 0 ? 'not-allowed' : 'pointer'}; display: flex; align-items: center; justify-content: center; font-size: 14px;">💥</button>
+                      style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: ${(20 - d20Value) > currentTokens || (20 - d20Value) <= 0 ? 'var(--nsbu-roll-inline-disabled-surface)' : 'var(--nsbu-roll-control-surface)'}; color: ${(20 - d20Value) > currentTokens || (20 - d20Value) <= 0 ? 'var(--nsbu-roll-inline-disabled-text)' : 'var(--nsbu-roll-inline-text)'}; cursor: ${(20 - d20Value) > currentTokens || (20 - d20Value) <= 0 ? 'not-allowed' : 'pointer'}; display: flex; align-items: center; justify-content: center; font-size: 14px;">💥</button>
                   </div>
                   <button type="button" class="combined-roll-btn" 
                     data-roll-id="${rollId}"
@@ -1474,7 +1490,7 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
                     data-cumulative-total="${newCumulativeTotal + d20Value}"
                     data-final-total="${newCumulativeTotal + d20Value}"
                     data-sequence-id="${rollSequenceId}"
-                    style="width: 100%; padding: 8px; margin-top: 5px; background: #4CAF50; color: white; border: 1px solid #45a049; border-radius: 3px; cursor: pointer; font-weight: bold;">
+                    style="width: 100%; padding: 8px; margin-top: 5px; background: var(--nsbu-roll-accept); color: var(--nsbu-roll-inline-action-text); border: 1px solid var(--nsbu-roll-inline-action-border); border-radius: 3px; cursor: pointer; font-weight: bold;">
                     <span class="btn-text">Accept Roll (Total: ${newCumulativeTotal + d20Value})</span>
                   </button>
                 </div>
@@ -1489,7 +1505,7 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
         const d20ChatData = {
           user: game.user.id,
           speaker: ChatMessage.getSpeaker({ actor }),
-          flavor: `${stat.toUpperCase()} D20 Continued Roll`,
+          flavor: `${getRollStatLabel(stat)} D20 Continued Roll`,
           content: d20Content,
           rolls: [d20Roll],
           rollMode: game.settings.get("core", "rollMode"),
@@ -1507,7 +1523,7 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
     // Normal roll - always show interactive controls (removed auto-accept for 0 tokens)
     content = `
       <div class="nsbu-roll-result" data-roll-id="${rollId}" data-actor-id="${actor.id}">
-        <div class="roll-details">Rolling ${stat.toUpperCase()} (d${currentDie}): ${rollValue}${hasAdvantage ? ` (Advantage: ${roll.dice[0].results.map(r => r.result).join(', ')} → ${rollValue})` : ''}</div>
+        <div class="roll-details">Rolling ${getRollStatLabel(stat)} (d${currentDie}): ${rollValue}${hasAdvantage ? ` (Advantage: ${roll.dice[0].results.map(r => r.result).join(', ')} → ${rollValue})` : ''}</div>
         <div class="roll-total">
           <span class="current-die-label">Current Die:</span> <span class="current-die-total">${rollValue}</span>
           ${cumulativeTotal > 0 ? `<br/>Cumulative Total: <span class="cumulative-total">${newCumulativeTotal}</span>` : ''}
@@ -1515,19 +1531,19 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
         <div class="roll-controls" data-actor-id="${actor.id}" style="display: none;">
           <div class="turbo-tokens-section">
             <div class="turbo-tokens-controls">
-              <label>Turbo Tokens (<span class="available-tokens">${currentTokens}</span> Available):</label>
+              <label>${getEditionTokenLabel()} (<span class="available-tokens">${currentTokens}</span> Available):</label>
               <div style="display: flex; align-items: center; gap: 5px; margin: 5px 0;">
                 <button type="button" class="token-decrease-btn" 
-                  style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: #f8f8f8; cursor: pointer; font-size: 16px; font-weight: bold;">−</button>
+                  style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: var(--nsbu-roll-control-surface); cursor: pointer; font-size: 16px; font-weight: bold;">−</button>
                 <input type="number" class="token-input" min="0" max="${currentTokens}" value="0" 
-                  style="flex: 1; padding: 6px; text-align: center; box-sizing: border-box; border: 1px solid #999; border-radius: 3px;">
+                  style="flex: 1; padding: 6px; text-align: center; box-sizing: border-box; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px;">
                 <button type="button" class="token-increase-btn" 
-                  style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: #f8f8f8; cursor: pointer; font-size: 16px; font-weight: bold;">+</button>
+                  style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: var(--nsbu-roll-control-surface); cursor: pointer; font-size: 16px; font-weight: bold;">+</button>
                 <button type="button" class="refresh-tokens-btn" 
                   data-roll-id="${rollId}"
                   data-actor-id="${actor.id}"
                   title="Refresh available token count"
-                  style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: #f8f8f8; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px;">🔄</button>
+                  style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: var(--nsbu-roll-control-surface); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px;">🔄</button>
                 <button type="button" class="auto-blowup-btn" 
                   data-roll-id="${rollId}"
                   data-actor-id="${actor.id}"
@@ -1536,7 +1552,7 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
                   data-current-die="${currentDie}"
                   title="Automatically blow up this die"
                   ${(currentDie - rollValue) > currentTokens || (currentDie - rollValue) <= 0 ? 'disabled' : ''}
-                  style="width: 30px; height: 30px; border: 1px solid #999; border-radius: 3px; background: ${(currentDie - rollValue) > currentTokens || (currentDie - rollValue) <= 0 ? '#e0e0e0' : '#f8f8f8'}; color: ${(currentDie - rollValue) > currentTokens || (currentDie - rollValue) <= 0 ? '#999' : '#000'}; cursor: ${(currentDie - rollValue) > currentTokens || (currentDie - rollValue) <= 0 ? 'not-allowed' : 'pointer'}; display: flex; align-items: center; justify-content: center; font-size: 14px;">💥</button>
+                  style="width: 30px; height: 30px; border: 1px solid var(--nsbu-roll-inline-border); border-radius: 3px; background: ${(currentDie - rollValue) > currentTokens || (currentDie - rollValue) <= 0 ? 'var(--nsbu-roll-inline-disabled-surface)' : 'var(--nsbu-roll-control-surface)'}; color: ${(currentDie - rollValue) > currentTokens || (currentDie - rollValue) <= 0 ? 'var(--nsbu-roll-inline-disabled-text)' : 'var(--nsbu-roll-inline-text)'}; cursor: ${(currentDie - rollValue) > currentTokens || (currentDie - rollValue) <= 0 ? 'not-allowed' : 'pointer'}; display: flex; align-items: center; justify-content: center; font-size: 14px;">💥</button>
               </div>
               <button type="button" class="combined-roll-btn" 
                 data-roll-id="${rollId}"
@@ -1548,7 +1564,7 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
                 data-cumulative-total="${newCumulativeTotal}"
                 data-final-total="${newCumulativeTotal}"
                 data-sequence-id="${rollSequenceId}"
-                style="width: 100%; padding: 8px; margin-top: 5px; background: #4CAF50; color: white; border: 1px solid #45a049; border-radius: 3px; cursor: pointer; font-weight: bold;">
+                style="width: 100%; padding: 8px; margin-top: 5px; background: var(--nsbu-roll-accept); color: var(--nsbu-roll-inline-action-text); border: 1px solid var(--nsbu-roll-inline-action-border); border-radius: 3px; cursor: pointer; font-weight: bold;">
                 <span class="btn-text">Accept Roll (Total: ${newCumulativeTotal})</span>
               </button>
             </div>
@@ -1563,7 +1579,7 @@ async function createInteractiveDiceRoll(actor, stat, statValue, cumulativeTotal
     const chatData = {
       user: game.user.id,
       speaker: ChatMessage.getSpeaker({ actor }),
-      flavor: `${stat.toUpperCase()} Roll`,
+      flavor: `${getRollStatLabel(stat)} Roll`,
       content: content,
       rolls: [roll],
       rollMode: game.settings.get("core", "rollMode"),
@@ -1678,7 +1694,7 @@ class NSBUActorSheet extends ActorSheet {
         if (newInjuries === 3) {
           const currentTokens = Number(this.actor.system.turboTokens) || 0;
           updateData['system.turboTokens'] = currentTokens + 10;
-          ui.notifications.info("Adrenalized! Gained 10 Turbo Tokens!");
+          nsbuNotifications.info(`Adrenalized! Gained 10 ${getEditionTokenLabel()}!`);
         }
         
         await this.actor.update(updateData);
@@ -1703,10 +1719,11 @@ class NSBUActorSheet extends ActorSheet {
       // Confirm dialog
       const confirmed = await Dialog.confirm({
         title: "Start New Episode",
-        content: "<p>This will reset Turbo Tokens and Tokens Spent to 0.</p><p>Injuries will remain unchanged.</p><p>Are you sure you want to start a new episode?</p>",
+        content: `<p>This will reset ${getEditionTokenLabel()} and Tokens Spent to 0.</p><p>Injuries will remain unchanged.</p><p>Are you sure you want to start a new episode?</p>`,
         yes: () => true,
         no: () => false,
-        defaultYes: false
+        defaultYes: false,
+        options: { classes: ["dialog", "nsbu-dialog"] }
       });
       
       if (confirmed) {
@@ -1715,7 +1732,7 @@ class NSBUActorSheet extends ActorSheet {
           'system.tokensSpentThisEpisode': 0
         });
         
-        ui.notifications.info(`${this.actor.name} started a new episode! Turbo tokens and episode spending reset.`);
+        nsbuNotifications.info(`${this.actor.name} started a new episode! ${getEditionTokenLabel()} and episode spending reset.`);
         this.render();
       }
     });
@@ -1727,7 +1744,7 @@ class NSBUActorSheet extends ActorSheet {
       const item = this.actor.items.get(itemId);
       
       if (!item) {
-        ui.notifications.error('Ability not found!');
+        nsbuNotifications.error('Ability not found!');
         return;
       }
       
@@ -1737,12 +1754,13 @@ class NSBUActorSheet extends ActorSheet {
         content: `<p>Are you sure you want to remove <strong>${item.name}</strong>?</p>`,
         yes: () => true,
         no: () => false,
-        defaultYes: false
+        defaultYes: false,
+        options: { classes: ["dialog", "nsbu-dialog"] }
       });
       
       if (confirmed) {
         await item.delete();
-        ui.notifications.info(`${item.name} removed from ${this.actor.name}.`);
+        nsbuNotifications.info(`${item.name} removed from ${this.actor.name}.`);
       }
     });
     
@@ -1906,7 +1924,7 @@ class NSBUActorSheet extends ActorSheet {
         const advantageKey = `${this.actor.id}-${stat}`;
         trackRestartStates.set(advantageKey, true);
         
-        ui.notifications.info(`Track Restart activated for ${stat.toUpperCase()}! Stat reset to d4 and advantage enabled.`);
+        nsbuNotifications.info(`${getEditionTrackRestartLabel()} activated for ${stat.toUpperCase()}! Stat reset to d4 and advantage enabled.`);
       } else {
         // Disable advantage for this actor/stat combination
         const advantageKey = `${this.actor.id}-${stat}`;
@@ -1917,7 +1935,7 @@ class NSBUActorSheet extends ActorSheet {
         updateData[`system.trackRestart.${stat}`] = false;
         await this.actor.update(updateData);
         
-        ui.notifications.info(`Track Restart disabled for ${stat.toUpperCase()}.`);
+        nsbuNotifications.info(`${getEditionTrackRestartLabel()} disabled for ${stat.toUpperCase()}.`);
       }
       
       // Force a sheet re-render to ensure UI state is properly updated
@@ -1929,6 +1947,11 @@ class NSBUActorSheet extends ActorSheet {
     const data = super.getData(options);
     data.system = this.actor.system ?? {};
     data.items = this.actor.items ? this.actor.items.contents : [];
+    data.injuryStatusLevel = getInjuryStatusLevel(data.system.injuries);
+    data.injuryStatusInvalid = data.injuryStatusLevel === undefined;
+    if (data.injuryStatusInvalid) {
+      console.warn("Invalid character injury value:", this.actor.id, data.system.injuries);
+    }
     
     debugLog('🎭 DEBUG: CHARACTER SHEET getData called');
     debugLog('🎭 DEBUG: Actor name from this.actor.name:', this.actor.name);
@@ -2110,7 +2133,7 @@ class NSBUNPCSheet extends ActorSheet {
         if (newInjuries === 3) {
           const currentTokens = Number(this.actor.system.turboTokens) || 0;
           updateData['system.turboTokens'] = currentTokens + 10;
-          ui.notifications.info("Adrenalized! Gained 10 Turbo Tokens!");
+          nsbuNotifications.info(`Adrenalized! Gained 10 ${getEditionTokenLabel()}!`);
         }
         
         await this.actor.update(updateData);
@@ -2135,10 +2158,11 @@ class NSBUNPCSheet extends ActorSheet {
       // Confirm dialog
       const confirmed = await Dialog.confirm({
         title: "Start New Episode",
-        content: "<p>This will reset Turbo Tokens and Tokens Spent to 0.</p><p>Injuries will remain unchanged.</p><p>Are you sure you want to start a new episode?</p>",
+        content: `<p>This will reset ${getEditionTokenLabel()} and Tokens Spent to 0.</p><p>Injuries will remain unchanged.</p><p>Are you sure you want to start a new episode?</p>`,
         yes: () => true,
         no: () => false,
-        defaultYes: false
+        defaultYes: false,
+        options: { classes: ["dialog", "nsbu-dialog"] }
       });
       
       if (confirmed) {
@@ -2147,7 +2171,7 @@ class NSBUNPCSheet extends ActorSheet {
           'system.tokensSpentThisEpisode': 0
         });
         
-        ui.notifications.info(`${this.actor.name} started a new episode! Turbo tokens and episode spending reset.`);
+        nsbuNotifications.info(`${this.actor.name} started a new episode! ${getEditionTokenLabel()} and episode spending reset.`);
         this.render();
       }
     });
@@ -2159,7 +2183,7 @@ class NSBUNPCSheet extends ActorSheet {
       const item = this.actor.items.get(itemId);
       
       if (!item) {
-        ui.notifications.error('Ability not found!');
+        nsbuNotifications.error('Ability not found!');
         return;
       }
       
@@ -2169,12 +2193,13 @@ class NSBUNPCSheet extends ActorSheet {
         content: `<p>Are you sure you want to remove <strong>${item.name}</strong>?</p>`,
         yes: () => true,
         no: () => false,
-        defaultYes: false
+        defaultYes: false,
+        options: { classes: ["dialog", "nsbu-dialog"] }
       });
       
       if (confirmed) {
         await item.delete();
-        ui.notifications.info(`${item.name} removed from ${this.actor.name}.`);
+        nsbuNotifications.info(`${item.name} removed from ${this.actor.name}.`);
       }
     });
     
@@ -2446,6 +2471,10 @@ Hooks.once("init", () => {
   console.log("=== NSBU SYSTEM INIT ===");
   
   // Register game settings
+  registerEditionSetting();
+  registerEditionCompendiumFilter();
+  registerEditionStyling();
+
   game.settings.register("never-stop-blowing-up", "d20BlowUpDie", {
     name: "D20 Blow-Up Die",
     hint: "When a d20 stat blows up, what die should be rolled for continued blow-ups?",
@@ -2474,6 +2503,18 @@ Hooks.once("init", () => {
   console.log("=== NSBU game settings registered ===");
   
   // Register Handlebars helpers
+  Handlebars.registerHelper("editionStatLabel", function(statKey) {
+    return getStatLabel(getSelectedEdition(), statKey);
+  });
+
+  Handlebars.registerHelper("editionTokenLabel", function() {
+    return getEditionTokenLabel();
+  });
+
+  Handlebars.registerHelper("editionTrackRestartLabel", function() {
+    return getEditionTrackRestartLabel();
+  });
+
   Handlebars.registerHelper("stripSortPrefix", function(name) {
     if (typeof name !== 'string') return name;
     // Remove single digit sort prefixes like "1 ", "2 ", "3 ", etc.
@@ -2513,14 +2554,14 @@ Hooks.once('setup', async function() {
   console.log("Compendium Packs Available:");
   
   // Check each compendium pack
-  const packNames = ['abilities', 'group-abilities', 'rules-reference'];
+  const packNames = ['abilities', 'group-abilities', 'modern-guides'];
   
   packNames.forEach(packName => {
     const fullPackName = `never-stop-blowing-up.${packName}`;
     const pack = game.packs.get(fullPackName);
     
     if (pack) {
-      console.log(`✓ ${pack.metadata.label} (${fullPackName})`);
+      console.log(`✓ ${pack.title} (${fullPackName})`);
       
       if (packName === 'abilities') {
         pack.getDocuments().then(docs => {
@@ -2534,18 +2575,18 @@ Hooks.once('setup', async function() {
             console.log(`    • ${doc.name} (${doc.system?.type || 'unknown type'})`);
           });
         });
-      } else if (packName === 'rules-reference') {
-        console.log("  - Rules reference compendium found! Attempting to load...");
+      } else if (packName === 'modern-guides') {
+        console.log("  - Guides compendium found! Attempting to load...");
         pack.getDocuments().then(async docs => {
-          console.log(`  - Contains ${docs.length} rules reference entries`);
-          console.log("  - Rules reference compendium loaded successfully");
+          console.log(`  - Contains ${docs.length} guides`);
+          console.log("  - Guides compendium loaded successfully");
           
           // Permissions are now pre-configured in the compendium database files
           for (const doc of docs) {
             console.log(`    • ${doc.name} (${doc.system?.type})`);
           }
         }).catch(err => {
-          console.error("  - Error loading rules reference:", err);
+          console.error("  - Error loading guides:", err);
         });
       }
     } else {
@@ -2581,13 +2622,13 @@ Hooks.once('setup', async function() {
   const systemConfig = game.system;
   console.log(`  - System pack: abilities (${systemConfig?.packs?.get ? 'Available' : 'Not available'})`);
   console.log(`  - System pack: group-abilities (${systemConfig?.packs?.get ? 'Available' : 'Not available'})`);
-  console.log(`  - System pack: rules-reference (${systemConfig?.packs?.get ? 'Available' : 'Not available'})`);
+  console.log(`  - System pack: modern-guides (${systemConfig?.packs?.get ? 'Available' : 'Not available'})`);
   
   if (systemConfig?.packs) {
     systemConfig.packs.forEach((packConfig, packId) => {
       console.log(`  - System pack: ${packId} (${packConfig.label}) - Type: ${packConfig.type}`);
-      if (packId === 'rules-reference') {
-        console.log(`    → Rules reference pack is defined in system.json`);
+      if (packId === 'modern-guides') {
+        console.log(`    → Guides pack is defined in system.json`);
       }
     });
   } else {

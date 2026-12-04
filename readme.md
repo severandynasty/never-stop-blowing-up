@@ -1,71 +1,201 @@
 # Never Stop Blowing Up
 
-A custom tabletop RPG system for Foundry Virtual Tabletop, inspired by Kids on Bikes and focused on explosive action and collaborative storytelling.
+A custom Foundry Virtual Tabletop system inspired by *Never Stop Blowing Up*, featuring explosive dice progression, collaborative storytelling, and fully supported Modern and Fantasy editions.
 
 ## Features
 
-- Custom character sheets for PCs and NPCs, each with unique layouts and fields
-- **Player Abilities compendium** - 36 abilities organized by category for individual characters
-- **Group Abilities compendium** - 27 team-based abilities organized by die progression (d6-d20)
-- **Rules Reference Journal** - Quick access to core mechanics and full rulebook
-- Dice macros for fast gameplay with exploding dice mechanics
-- Die progression system (d4 → d6 → d8 → d10 → d12 → d20)
-- Option to use either a d20 or d100 when a player blows up a d20 stat, configure in the Game Settings menu
-- Turbo Token tracking and management
-- Designed for Foundry VTT v12.343
+### Dual Editions
 
-## Compendiums
+The system supports two complete themed editions:
 
-### Player Abilities
-36 individual abilities that can be dragged onto the character sheets
+#### Modern Edition
 
-### Group Abilities  
-27 team abilities organized by group suite and die requirement:
-- **d6:** Criminal Conspiracy, La Familia
-- **d8:** Diesel Circus, Tactical Command
-- **d10:** Alpha Squad, Marauders
-- **d12:** The Continentals, The Ones
-- **d20:** Bustin' Makes Me Feel Good
+High-octane action heroes, criminal conspiracies, tactical operators, stunt performers, and larger-than-life adventure.
 
-### Rules Reference
-Complete game reference including:
-- Core mechanics and stats
-- Quick reference tables
-- Turbo Token rules
-- Player Abilities
-- Group Abilities
+#### Fantasy Edition
 
-### System Guide
-Complete game system documentation including:
-- Building players and NPCs
-- Using the dice roller
-- Spending tokens
-- Giving tokens to other players
+Adventuring guilds, powerful magic, legendary heroes, mythical creatures, and epic quests.
+
+Players can choose their desired edition using the built-in edition selector when the first log into a new world. Each edition includes its own abilities, group abilities, rules references, visual styling, icons, dice artwork, and system guides.
+
+---
+
+### Dice Progression System
+
+Characters improve through escalating die sizes:
+
+```text
+d4 → d6 → d8 → d10 → d12 → d20
+```
+
+All dice use NSBU-style exploding mechanics.
+
+A die blows up when:
+
+- Its maximum value is rolled naturally.
+- Tokens increase a roll to the die's maximum value.
+- The player uses the Auto Blow Up option.
+
+When a d20 blows up, the system can continue using either:
+
+- d100 progression
+- d20 progression
+
+This behavior is configurable in Game Settings.
+
+---
+
+### Custom Character and NPC Sheets
+
+The system includes dedicated sheets for:
+
+- Player Characters
+- Non-Player Characters
+
+Features include:
+
+- Fast roll access
+- Ability management
+- Group ability management
+- Token tracking
+- Edition-aware terminology
+- Visual theme support
+
+---
+
+### Compendium Content
+
+#### Modern Edition
+
+- 35 individual abilities
+- 27 group abilities
+- Modern Guides (Game Rules and System Guide)
+
+#### Fantasy Edition
+
+- 37 individual abilities
+- 27 group abilities
+- Fantasy Guides (Game Rules and System Guide)
+
+Group abilities are organized by suite and include edition-specific artwork and presentation.
+
+---
+
+### Edition-Aware Presentation
+
+Each edition includes:
+
+- Unique icon sets
+- Custom dice artwork
+- Distinct visual themes
+- Custom compendium banners
+- Edition-specific terminology
+- Independent rules references and guides
+
+---
 
 ## Installation
 
-1. In Foundry VTT: Go to "Game Systems" tab.
-2. Click "Install System".
-3. Paste this URL in the manifest field: https://raw.githubusercontent.com/severandynasty/never-stop-blowing-up/main/system.json
-4. Click "Install" - Foundry will automatically download and install your system!
+### Install from Manifest
+
+1. Open Foundry Virtual Tabletop.
+2. Navigate to **Game Systems**.
+3. Click **Install System**.
+4. Paste the manifest URL:
+
+```text
+https://raw.githubusercontent.com/severandynasty/never-stop-blowing-up/main/system.json
+```
+
+5. Click **Install**.
+
+Foundry will download and install the system automatically.
+
+---
 
 ## Basic Usage
-### See System Guide for complete details
 
-- Create actors using the character or NPC sheet templates.  Click the Edit Mode button (Wrench) to unlock the sheet for editing.
-- Drag and drop abilities from the appropriate compendium onto actor sheets.
-- Click the appropriate dice button for any check.  They will blow up if:
-    - A natural maximum value is rolled (e.g. 4 on a d4)
-    - The player adds available Turbo Tokens to the roll using the +/- buttons in the roll dialog to increase the roll value to the max.
-    - The player clicks the 💥 Auto Blow Up button.
-- The player can add tokens to their sheet (for example if another player in the scene gives them to the player) and then click the 🔄 Refresh button to update the available number of tokens.
-- Once the player is satisfied with the roll they complete it by clicking the button at the bottom of the roll dialog.
+### Character Creation
+
+1. Create a Character or NPC actor.
+2. Open the sheet.
+3. Click the Edit Mode button (🔧) when configuration changes are needed.
+4. Assign stats and abilities.
+
+### Adding Abilities
+
+Open the compendiums for the desired edition and drag abilities onto the actor sheet.
+
+### Rolling Dice
+
+Click the die associated with the desired stat.
+
+During a roll players may:
+
+- Add Tokens
+- Use Auto Blow Up
+- Continue exploding results
+- Finalize the roll when satisfied
+
+### Tokens
+
+Players can:
+
+- Gain Tokens from abilities and gameplay
+- Spend Tokens to improve roll results
+- Refresh token counts directly from the sheet
+
+---
+
+## Development
+
+Content is authored from source data and generated into Foundry compendiums during development.
+
+The repository includes:
+
+- CSV-based ability definitions
+- Edition-specific content sources
+- Compendium build tooling
+- Documentation and design specifications
+
+End users install prebuilt compendium content through the system package and do not run the build tools during normal gameplay.
+
+---
+
+## Supported Version
+
+Currently targeted for:
+
+```text
+Foundry VTT v12.343
+```
+
+Foundry V14 compatibility is under development. The manifest permits V14 for
+testing, but V14 has not yet been verified and should not be used for live
+games with this system.
+
+---
 
 ## Credits
 
-Core Game system designed by Dimension20.
-Foundry game system created by Blake Keller.
+### Original Game Design
+
+*Never Stop Blowing Up* created by Dimension 20.
+*Never Stop Fireballing* fantasy edition concept, rule modifications, and ability updates by GM Troy.
+
+### Foundry System Development
+
+Blake Keller
+
+---
 
 ## License
 
-See [LICENSE](LICENSE) for details.
+Released under Creative Commons Attribution-NonCommercial 4.0
+(CC BY-NC 4.0)
+
+This project is released for personal and community use.
+
+Commercial use is prohibited.
+
+Derivative works must retain attribution to the original project and author.
