@@ -57,7 +57,7 @@ export function filterEditionCompendia(html, edition) {
 
 export function registerEditionCompendiumFilter() {
   Hooks.on("renderCompendiumDirectory", (_application, html) => {
-    filterEditionCompendia(html, getSelectedEdition());
+    filterEditionCompendia(html.jquery ? html : $(html), getSelectedEdition());
   });
 }
 

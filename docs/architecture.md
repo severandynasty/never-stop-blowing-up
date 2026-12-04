@@ -88,8 +88,11 @@ The injury-adjusted Token calculation is also imported directly from `scripts/ru
 - Item types `ability`, `upgrade`, and `group-ability`
 - World settings
 - English localization
-- Four compendium packs
-- Foundry compatibility range: minimum `12`, verified `12.343`, maximum `12`
+- Six compendium packs
+- Foundry compatibility range: minimum `12`, verified `13.351`, maximum `14`
+
+The manifest permits V14, but V14 is not verified or supported for the V13
+release. V12 was not retested during V13 release verification.
 
 The module uses Foundry lifecycle hooks:
 

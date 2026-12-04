@@ -11,6 +11,7 @@ const SYSTEM_ID = "never-stop-blowing-up";
 
 function makeDirectory(entries) {
   return {
+    jquery: "test",
     find: vi.fn(() => ({
       each(callback) {
         entries.forEach((entry, index) => callback(index, entry));
@@ -114,6 +115,24 @@ describe("edition compendium availability", () => {
 
     expect(modernPack.remove).toHaveBeenCalledOnce();
     expect(fantasyPack.remove).not.toHaveBeenCalled();
+  });
+
+  it("wraps a V13 HTMLElement before filtering the directory", () => {
+    const on = vi.fn();
+    const modernPack = makePack(`${SYSTEM_ID}.abilities`);
+    const fantasyPack = makePack(`${SYSTEM_ID}.fantasy-abilities`);
+    const element = {};
+    const wrap = vi.fn(() => makeDirectory([modernPack, fantasyPack]));
+    vi.stubGlobal("Hooks", { on });
+    vi.stubGlobal("game", { settings: { get: () => "modern" } });
+    vi.stubGlobal("$", wrap);
+
+    registerEditionCompendiumFilter();
+    on.mock.calls[0][1]({}, element);
+
+    expect(wrap).toHaveBeenCalledWith(element);
+    expect(modernPack.remove).not.toHaveBeenCalled();
+    expect(fantasyPack.remove).toHaveBeenCalledOnce();
   });
 
   it.each([

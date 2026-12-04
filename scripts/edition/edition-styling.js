@@ -48,7 +48,9 @@ function markNotifications(container) {
       notification.setAttribute("data-nsbu-edition", edition);
       notification.classList.add("nsbu-notification");
       pendingNotifications.delete(id);
-    } else if (!ui.notifications.queue.some((entry) => entry.id === id)) {
+    } else if (ui.notifications.queue
+      ? !ui.notifications.queue.some((entry) => entry.id === id)
+      : !ui.notifications.has(id)) {
       pendingNotifications.delete(id);
     }
   }
@@ -67,12 +69,13 @@ function observeNotifications(container) {
 
 function notify(level, message) {
   const edition = getSelectedEdition();
-  const id = ui.notifications[level](message);
+  const result = ui.notifications[level](message);
+  const id = typeof result === "object" ? result.id : result;
   if (edition) {
     pendingNotifications.set(id, edition);
-    observeNotifications(ui.notifications.element?.[0]);
+    observeNotifications(ui.notifications.element?.[0] ?? document.getElementById("notifications"));
   }
-  return id;
+  return result;
 }
 
 export const nsbuNotifications = {
@@ -101,11 +104,13 @@ export function registerEditionStyling() {
     });
   }
 
-  for (const sheet of ["JournalSheet", "JournalPageSheet"]) {
+  for (const sheet of ["JournalSheet", "JournalPageSheet", "JournalEntrySheet", "JournalEntryPageSheet"]) {
     Hooks.on(`render${sheet}`, (application) => {
-      if (!isSystemJournal(application.document) || !application.element?.length) return;
-      application.element.attr("data-nsbu-journal", "");
-      markEdition(application.element);
+      const element = application.element;
+      if (!isSystemJournal(application.document) || !element || (element.jquery && !element.length)) return;
+      const html = element.jquery ? element : $(element);
+      html.attr("data-nsbu-journal", "");
+      markEdition(html);
     });
   }
 

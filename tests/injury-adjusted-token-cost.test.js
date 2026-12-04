@@ -321,7 +321,13 @@ describe("combined roll token spending", () => {
       system: { injuries: 2, turboTokens: 5, tokensSpentThisEpisode: 3 },
       update: vi.fn().mockResolvedValue(undefined),
     };
-    message = { content: "roll", update: vi.fn().mockResolvedValue(undefined) };
+    message = {
+      content: "roll",
+      user: { id: "original-user" },
+      whisper: ["gm"],
+      blind: true,
+      update: vi.fn().mockResolvedValue(undefined),
+    };
     warn = vi.fn();
     input = { value: "2" };
     button = {
@@ -435,6 +441,7 @@ describe("combined roll token spending", () => {
     runtime.context.game.settings.get = (scope, key) => {
       if (key === "edition") return "fantasy";
       if (key === "d20BlowUpDie") return die;
+      if (key === "rollMode") return "publicroll";
       return false;
     };
     runtime.context.game.user = { id: "user" };
@@ -456,6 +463,7 @@ describe("combined roll token spending", () => {
 
     expect(details).toContain("Rolling ALLURE (d20): 19 + 1 tokens = 20");
     const card = runtime.context.ChatMessage.create.mock.calls[0][0];
+    expect(card).toMatchObject({ user: "original-user", whisper: ["gm"], blind: true });
     expect(card.flavor).toBe(`ALLURE ${die.toUpperCase()} Continued Roll`);
     expect(card.content).toContain(`Rolling ALLURE (${die} continued): 7`);
     expect(card.content).toContain('<label>Mana Tokens (');
@@ -465,6 +473,39 @@ describe("combined roll token spending", () => {
       "system.turboTokens": 3,
       "system.tokensSpentThisEpisode": 5,
     });
+  });
+
+  it("preserves the original audience when a token blow-up advances to the next die", async () => {
+    runtime.context.game.user = { id: "another-user" };
+    runtime.context.foundry = { utils: { randomID: () => "roll-id" } };
+    runtime.context.CONFIG = { sounds: { dice: "dice" } };
+    runtime.context.Roll = class {
+      constructor() { this.total = 3; }
+      async evaluate() { return this; }
+    };
+    runtime.context.ChatMessage = { getSpeaker: () => ({}), create: vi.fn() };
+    button.data["die-value"] = 5;
+    input.value = "1";
+
+    await clickCombined();
+
+    expect(runtime.context.ChatMessage.create).toHaveBeenCalledOnce();
+    expect(runtime.context.ChatMessage.create.mock.calls[0][0])
+      .toMatchObject({ user: "original-user", whisper: ["gm"], blind: true });
+  });
+
+  it("does not spend tokens when a blow-up's source message is missing", async () => {
+    const error = vi.fn();
+    runtime.context.ui.notifications.error = error;
+    runtime.context.game.messages.get = () => undefined;
+    button.data["die-value"] = 5;
+    input.value = "1";
+
+    await clickCombined();
+
+    expect(actor.update).not.toHaveBeenCalled();
+    expect(button.disabled).toBe(false);
+    expect(error).toHaveBeenCalledWith("Cannot continue this roll because its chat message was not found.");
   });
 
   it("rejects an unaffordable injured spend without changing actor or chat", async () => {
@@ -534,6 +575,7 @@ describe("edition-aware roll presentation", () => {
         get: (scope, key) => {
           if (key === "edition") return edition;
           if (key === "d20BlowUpDie") return continuation;
+          if (key === "rollMode") return "blindroll";
           return undefined;
         },
       },
@@ -549,6 +591,10 @@ describe("edition-aware roll presentation", () => {
     };
     runtime.context.ChatMessage = {
       getSpeaker: () => ({}),
+      applyRollMode: vi.fn((data, mode) => {
+        data.whisper = ["gm"];
+        data.blind = mode === "blindroll";
+      }),
       create: async (data) => { messages.push(data); },
     };
     const actor = {
@@ -570,6 +616,7 @@ describe("edition-aware roll presentation", () => {
     await runtime.context.createInteractiveDiceRoll(actor, stat, 6, 0, "sequence");
 
     expect(messages).toHaveLength(1);
+    expect(messages[0]).toMatchObject({ user: "user", whisper: ["gm"], blind: true });
     expect(messages[0].flavor).toBe(`${label} Roll`);
     expect(messages[0].content).toContain(`Rolling ${label} (d6): 2`);
     expect(messages[0].content).toContain(
@@ -601,7 +648,12 @@ describe("edition-aware roll presentation", () => {
     await runtime.context.createInteractiveDiceRoll(actor, "tech", 20, 0, "sequence");
 
     expect(messages).toHaveLength(2);
+    expect(runtime.context.ChatMessage.applyRollMode).toHaveBeenCalledOnce();
+    expect(messages).toEqual(messages.map((message) =>
+      expect.objectContaining({ user: "user", whisper: ["gm"], blind: true })));
     expect(messages[0].flavor).toBe("MAGIC Natural Blow-up!");
+    expect(messages[0].rolls).toHaveLength(1);
+    expect(messages[0].rolls[0].total).toBe(20);
     expect(messages[0].content).toContain("Rolling MAGIC (d20): 20");
     expect(messages[0].content).toContain("MAGIC upgraded to d20!");
     expect(messages[1].flavor).toBe(`MAGIC ${die.toUpperCase()} Continued Roll`);
@@ -609,6 +661,24 @@ describe("edition-aware roll presentation", () => {
     expect(messages[1].content).toContain('<label>Mana Tokens (');
     expect(messages[1].content).toContain('data-stat="tech"');
     expect(actor.update).not.toHaveBeenCalled();
+  });
+
+  it("keeps the original visibility across recursive natural blow-ups", async () => {
+    const { runtime, actor, messages } = prepareRoll("modern", [6, 2]);
+    const originalEvaluate = runtime.context.Roll.prototype.evaluate;
+    const originalGet = runtime.context.game.settings.get;
+    runtime.context.Roll.prototype.evaluate = async function() {
+      runtime.context.game.settings.get = (scope, key) =>
+        key === "rollMode" ? "publicroll" : originalGet(scope, key);
+      return originalEvaluate.call(this);
+    };
+
+    await runtime.context.createInteractiveDiceRoll(actor, "weapons", 6, 0, "sequence");
+
+    expect(messages).toHaveLength(2);
+    for (const message of messages) {
+      expect(message).toMatchObject({ user: "user", whisper: ["gm"], blind: true });
+    }
   });
 
   it.each([
