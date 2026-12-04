@@ -11,6 +11,11 @@
   "readme": "README.md",
   "bugs": "https://github.com/severandynasty/never-stop-blowing-up/issues",
   "changelog": "https://github.com/severandynasty/never-stop-blowing-up/releases",
+  "media": [{
+    "type": "setup",
+    "url": "systems/never-stop-blowing-up/assets/nsbu-logo.png",
+    "thumbnail": "systems/never-stop-blowing-up/assets/nsbu-logo.png"
+  }],
   "esmodules": ["scripts/nsbu.js"],
   "styles": ["styles/styles.css"],
   "packs": [
