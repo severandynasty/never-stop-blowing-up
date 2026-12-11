@@ -211,6 +211,39 @@ Checks requirement manually; the system does not automatically enforce them.
 
 ## GM Tools & Features
 
+### Party Status HUD
+
+The read-only Party Status HUD shows each assigned player character's name,
+Turbo Tokens, and injuries to the GM and all players. It uses the world
+character, so no scene token is needed. Token and injury changes update
+automatically. These values are public table information; players do not need
+permission to view one another's character sheets.
+
+The HUD includes assigned characters even when their players are offline, and
+shows a shared character only once. Creating a character or placing a token
+does not add it to the HUD: the character must be assigned to a player user.
+Unset token and injury counts display as zero.
+
+An active GM must be connected to publish updates. Without a connected GM, the
+HUD may show the last published values, or no characters if no snapshot has
+been published yet. Each user can turn the HUD on or off for themselves under
+**Game Settings > Configure Settings > System Settings > Show Party Status HUD**.
+Hiding it does not stop the GM from publishing updates.
+
+#### Assigning a Character to a Player
+
+1. Create a **Character** actor in the Actors Directory.
+2. To let the player control their character, right-click the actor, choose
+   **Configure Ownership**, and give that player **Owner** access.
+3. In the player list at the bottom-left, right-click the player's name and
+   open **User Configuration**. The player can also open their own configuration.
+4. Choose the actor in **Select Character** and save the configuration.
+
+The character should then appear in the HUD while a GM is connected. Foundry's
+character selector requires the player to have permission to see the actor;
+ownership lets them use its sheet. Other players do not need access to that
+actor for its public HUD information to appear.
+
 ### NPC Management
 
 #### Creating NPCs

@@ -46,6 +46,7 @@ the stat’s use to riding.
 - Character and NPC sheets, interactive roll controls, chat-card displays,
   New Episode confirmation dialogs, and token-related notifications use the
   selected edition’s resource label wherever they display that resource.
+- The Party Status HUD uses the selected edition's resource label.
 - The character sheet's Track Restart controls and their activation and
   deactivation notifications use the selected edition's gameplay term. The
   NPC sheet has no Track Restart controls.

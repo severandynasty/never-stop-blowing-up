@@ -8,6 +8,7 @@ import {
 } from "./edition/edition-selection.js";
 import { initializeGroupPackSorting, registerEditionCompendiumFilter } from "./edition/edition-compendium-visibility.js";
 import { nsbuNotifications, registerEditionStyling } from "./edition/edition-styling.js";
+import { registerPartyStatusHud, startPartyStatusHud } from "./party-status-hud.js";
 
 function getRollStatLabel(stat) {
   return getStatLabel(getSelectedEdition(), stat).toUpperCase();
@@ -80,6 +81,7 @@ function clearRollSequence(actorId, stat, reason = '') {
 Hooks.once('ready', async function() {
   installEditionReloadListener();
   await ensureEditionSelected();
+  startPartyStatusHud();
   await initializeGroupPackSorting();
   debugLog("=== Setting up NSBU global event handlers ===");
   
@@ -2492,6 +2494,7 @@ Hooks.once("init", () => {
   
   // Register game settings
   registerEditionSetting();
+  registerPartyStatusHud();
   registerEditionCompendiumFilter();
   registerEditionStyling();
 
