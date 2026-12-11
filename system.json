@@ -2,7 +2,7 @@
   "id": "never-stop-blowing-up",
   "title": "Never Stop Blowing Up",
   "description": "A custom tabletop RPG system inspired by Kids on Bikes, featuring explosive action and collaborative storytelling.",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "authors": [{ "name": "Blake Keller" }],
   "url": "https://github.com/severandynasty/never-stop-blowing-up",
   "manifest": "https://raw.githubusercontent.com/severandynasty/never-stop-blowing-up/main/system.json",
