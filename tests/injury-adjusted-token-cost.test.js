@@ -44,6 +44,7 @@ function loadRuntime() {
     ensureEditionSelected: async () => {},
     initializeGroupPackSorting: async () => {},
     installEditionReloadListener() {},
+    startPartyStatusHud() {},
     console,
     setTimeout,
     clearTimeout,

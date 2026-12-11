@@ -145,6 +145,17 @@ Players can:
 - Spend Tokens to improve roll results
 - Refresh token counts directly from the sheet
 
+### Party Status HUD
+
+The read-only HUD shows assigned player characters' Tokens and injuries,
+including players who are offline. Each user can turn it on or off under
+**Game Settings > Configure Settings > System Settings**.
+
+No actor permissions are required: the first active GM publishes character
+names, token counts, and injuries as public table information. Without an active
+GM the displayed values may be stale. The HUD uses world characters, not
+separate values from unlinked scene tokens.
+
 ---
 
 ## Development

@@ -22,6 +22,90 @@
   font-display: swap;
 }
 
+.nsbu-party-status {
+  position: fixed;
+  z-index: 35;
+  top: var(--nsbu-party-top, 8px);
+  right: var(--nsbu-party-right, 8px);
+  box-sizing: border-box;
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - var(--nsbu-party-top, 8px) - 8px);
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--party-border);
+  border-radius: 4px;
+  background: var(--party-surface);
+  color: var(--party-text);
+  font: 14px/1.2 var(--nsbu-font-body);
+  box-shadow: 0 2px 8px #0008;
+}
+
+.nsbu-party-status:is([data-nsbu-edition="modern"]) {
+  --party-surface: #202932;
+  --party-text: #f4f7fa;
+  --party-border: #65e6f2;
+  --party-tokens: #65e6f2;
+  --party-injuries: #ffb15c;
+}
+
+.nsbu-party-status:is([data-nsbu-edition="fantasy"]) {
+  --party-surface: #f3e6c8;
+  --party-text: #30271c;
+  --party-border: #745018;
+  --party-tokens: #075b99;
+  --party-injuries: #745018;
+}
+
+.nsbu-party-status__header,
+.nsbu-party-status__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 60px 60px;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.nsbu-party-status__header {
+  margin-bottom: 4px;
+}
+
+.nsbu-party-status__title {
+  font: 600 14px/1.2 var(--nsbu-font-display);
+  text-transform: uppercase;
+}
+
+.nsbu-party-status__column {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.nsbu-party-status__column i {
+  margin-right: 3px;
+}
+
+.nsbu-party-status__column:nth-child(2) {
+  color: var(--party-tokens);
+}
+
+.nsbu-party-status__column:nth-child(3) {
+  color: var(--party-injuries);
+}
+
+.nsbu-party-status__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nsbu-party-status__value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
 /* Edition-specific styling tokens. */
 [data-nsbu-edition="modern"] {
   --nsbu-font-display: "NSBU Oswald", "Arial Narrow", sans-serif;
